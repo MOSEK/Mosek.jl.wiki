@@ -1,6 +1,4 @@
 appendcone
-----------
-
 ::
 
   function appendcone

@@ -2,11 +2,11 @@ appendcone
 
 ::
 
-  function appendcone
-  ( task_:: MSKtask,
-    conetype_:: Int32,
-    conepar_:: Float64,
-    submem_:: Array{Int})
+    function appendcone
+    ( task_:: MSKtask,
+      conetype_:: Int32,
+      conepar_:: Float64,
+      submem_:: Array{Int})
 
 * ``task::     MSKtask`` An optimization task.
 * ``conetype:: Int32`` Specifies the type of the cone.

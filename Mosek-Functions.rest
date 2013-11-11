@@ -1,7 +1,5619 @@
-This page lists all MOSEK functions available from Julia. Please note that the documentation was generated from the documentation for the MOSEK C API, so in some cases it may be slightly invalid. Specifically, 
+# Contents of this file is generated. Do not edit by hand!
+# MOSEK 7.0.0.92
+
+
+
+This page lists all MOSEK functions available from Julia. Please note that the documentation was generated from the documentation for the MOSEK C API, so in some cases it may be slightly invalid. Specifically,
 * Index arguments may not be displayed or documented at starting at 1 (indexes in C start at 0). Nevertheless, in the MOSEK Julia API all indexes are 1-based.
 * Values that are returned from functions may be documented as if they appeared in the argument list for functions.
 * Probably a lot of other stuff. I will be trying to improve all this when I can.
 
-MOSEK Julia API
-===============
+      
+
+Mosek.jl Functions
+==================
+analyzenames
+------------
+::
+  function analyzenames
+  ( task_:: MSKtask,
+      whichstream_:: Int32,
+      nametype_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+* <tt>nametype:: nametype:: Int32</tt> The type of names e.g. valid in MPS or LP files.
+
+
+The function analyzes the names and issue an error if a name is invalid.
+
+analyzeproblem
+--------------
+::
+  function analyzeproblem
+  ( task_:: MSKtask,
+      whichstream_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+
+
+The function analyzes the data of task and writes out a report.
+
+analyzesolution
+---------------
+::
+  function analyzesolution
+  ( task_:: MSKtask,
+      whichstream_:: Int32,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Print information related to the quality of the solution and
+other solution statistics.
+
+
+By default this function prints information about the
+largest infeasibilites in the solution, the primal (and
+possibly dual) objective value and the solution status.
+
+Following parameters can be used to configure the printed statistics:
+*  ``iparam.ana_sol_basis`` .  Enables or
+  disables printing of statistics specific to the basis
+  solution (condition number, number of basic variables
+  etc.). Default is on.
+*  ``iparam.ana_sol_print_violated`` .
+  Enables or disables listing names of all constraints
+  (both primal and dual) which are violated by the
+  solution. Default is off.
+*  ``dparam.ana_sol_infeas_tol`` .
+  The tolerance defining when a constraint is considered
+  violated. If a constraint is violated more than this,
+  it will be listed in the summary.
+
+
+appendbarvars
+-------------
+::
+  function appendbarvars
+  ( task_:: MSKtask,
+      dim_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>dim:: dim:: Array{Int}</tt> Dimension of symmetric matrix variables to be added.
+
+
+Appends a positive semidefinite matrix variable of dimension ``dim`` to the problem.
+
+appendcone
+----------
+::
+  function appendcone
+  ( task_:: MSKtask,
+      conetype_:: Int32,
+      conepar_:: Float64,
+      submem_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>conetype:: conetype:: Int32</tt> Specifies the type of the cone.
+* <tt>conepar:: conepar:: Float64</tt> This argument is currently not used. Can be set to 0.0.
+* <tt>submem:: submem:: Array{Int}</tt> Variable subscripts of the members in the cone.
+
+
+Appends a new conic constraint to the problem. Hence, add a constraint
+
+..math::
+    \hat{x} \in \mathcal{C}
+
+to the problem where :math:`\mathcal{C}` is a convex cone. :math:`\hat{x}` is a subset of the variables
+which will be specified by the argument ``submem`` .
+
+Depending on the value of ``conetype`` this function appends a normal
+( ``conetype.quad`` ) or rotated quadratic cone ( ``conetype.rquad`` ).
+Define
+..math::
+    \hat{x} =  x_{\mathtt{submem}[0]},\ldots,x_{\mathtt{submem}[\mathtt{nummem}-1]}
+. Depending on the value of ``conetype`` this function appends one of the constraints:
+* Quadratic cone ( ``conetype.quad`` ) :
+  ..math::
+      \hat{x}_0 \geq \sqrt{\sum_{i=1}^{i<\mathtt{nummem}} \hat{x}_i^2}
+  
+* Rotated quadratic cone ( ``conetype.rquad`` ) :
+  ..math::
+      2 \hat{x}_0 \hat{x}_1 \geq \sum_{i=2}^{i<\mathtt{nummem}} \hat{x}^2_i, \quad \hat{x}_{0}, \hat{x}_1 \geq 0
+  
+
+
+Please note that the sets of variables appearing in different conic
+constraints must be disjoint.
+
+
+
+appendconeseq
+-------------
+::
+  function appendconeseq
+  ( task_:: MSKtask,
+      conetype_:: Int32,
+      conepar_:: Float64,
+      nummem_:: Int,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>conetype:: conetype:: Int32</tt> Specifies the type of the cone.
+* <tt>conepar:: conepar:: Float64</tt> This argument is currently not used. Can be set to 0.0.
+* <tt>nummem:: nummem:: Int</tt> Dimension of the conic constraint.
+* <tt>j:: j:: Int</tt> Index of the first variable in the conic constraint.
+
+
+Appends a new conic constraint to the problem. The function assumes the members of cone are sequential where the first member has index ``j`` and the last ``j+nummem-1`` .
+
+appendconesseq
+--------------
+::
+  function appendconesseq
+  ( task_:: MSKtask,
+      conetype_:: Array{Int32},
+      conepar_:: Array{Float64},
+      nummem_:: Array{Int},
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>conetype:: conetype:: Array{Int32}</tt> Specifies the type of the cone.
+* <tt>conepar:: conepar:: Array{Float64}</tt> This argument is currently not used. Can be set to 0.0.
+* <tt>nummem:: nummem:: Array{Int}</tt> Number of member variables in the cone.
+* <tt>j:: j:: Int</tt> Index of the first variable in the first cone to be appended.
+
+
+Appends a number conic constraints to the problem. The :math:`k` th cone is assumed to be  of dimension ``nummem[k]`` . Moreover, is assumed that the first variable of the first cone has index :math:`j` and the
+index of the variable in each cone are sequential. Finally, it assumed in the second cone is the last index of first cone plus one and so forth.
+
+appendcons
+----------
+::
+  function appendcons
+  ( task_:: MSKtask,
+      num_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>num:: num:: Int</tt> Number of constraints which should be appended.
+
+
+Appends a number of constraints to the model. Appended constraints will be declared free. Please note that MOSEK will automatically
+expand the problem dimension to accommodate the additional constraints.
+
+appendsparsesymmat
+------------------
+::
+  function appendsparsesymmat
+  ( task_:: MSKtask,
+      dim_:: Int,
+      subi_:: Array{Int},
+      subj_:: Array{Int},
+      valij_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>dim:: dim:: Int</tt> Dimension of the symmetric matrix that is appended.
+* <tt>subi:: subi:: Array{Int}</tt> Row subscript in the triplets.
+* <tt>subj:: subj:: Array{Int}</tt> Column subscripts in the triplets.
+* <tt>valij:: valij:: Array{Float64}</tt> Values of each triplet.
+
+
+MOSEK maintains a storage of symmetric data
+matrixes that is used to build the :math:`\bar{c}` and
+ :math:`\bar{A}` . The storage can be thought of as a vector
+of symmetric matrixes denoted :math:`E` . Hence, :math:`E_i` is
+a symmetric matrix of certain dimension.
+
+This function appends a general sparse symmetric
+matrix on triplet form to the vector :math:`E` of
+symmetric matrixes.  The vectors ``subi`` ,
+ ``subj`` , and ``valij`` contains the row
+subscripts, column subscripts and values of each
+element in the symmetric matrix to be appended.
+Since the matrix that is appended is symmetric then
+only the lower triangular part should be
+specified. Moreover, duplicates are not allowed.
+
+Observe the function reports the index (position) of
+the appended matrix in :math:`E` . This index should be
+used for later references to the appended matrix.
+
+appendstat
+----------
+::
+  function appendstat(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Appends a record to the statistics file.
+
+appendvars
+----------
+::
+  function appendvars
+  ( task_:: MSKtask,
+      num_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>num:: num:: Int</tt> Number of variables which should be appended.
+
+
+Appends a number of variables to the model. Appended variables will be fixed at zero. Please note that MOSEK will automatically
+expand the problem dimension to accommodate the additional variables.
+
+basiscond
+---------
+::
+  function basiscond(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+If a basic solution is available and it defines a nonsingular basis, then
+this function computes the 1-norm estimate of the basis matrix and an 1-norm estimate
+for the inverse of the basis matrix. The 1-norm estimates are computed using the method
+outlined in\citeSTEWART:98:A.
+
+By definition the 1-norm condition number of a matrix :math:`B` is defined as
+
+
+..math::
+    
+    \kappa_1(B) := \norm{B}_1 \norm{B^{-1}}.
+    
+
+
+Moreover, the larger the condition number is the harder it is to solve linear equation systems involving :math:`B` .
+Given estimates for :math:`\norm{B}_1` and :math:`\norm{B^{-1}}_1` it is also possible to estimate :math:`\kappa_1(B)` .
+
+checkconvexity
+--------------
+::
+  function checkconvexity(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+This function checks if a quadratic optimization problem is convex.
+The amount of checking is controlled by ``iparam.check_convexity`` .
+
+
+
+
+checkmem
+--------
+::
+  function checkmem
+  ( task_:: MSKtask,
+      file_:: String,
+      line_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>file:: file:: String</tt> File from which the function is called.
+* <tt>line:: line:: Int</tt> Line in the file from which the function is called.
+
+
+Checks the memory allocated by the task.
+
+chgbound
+--------
+::
+  function chgbound
+  ( task_:: MSKtask,
+      accmode_:: Int32,
+      i_:: Int,
+      lower_:: Int,
+      finite_:: Int,
+      value_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>accmode:: accmode:: Int32</tt> Defines if operations are performed row-wise (constraint-oriented) or column-wise (variable-oriented).
+* <tt>i:: i:: Int</tt> Index of the constraint or variable for which the bounds should be changed.
+* <tt>lower:: lower:: Int</tt> If non-zero, then the lower bound is changed, otherwise
+                            the upper bound is changed.
+* <tt>finite:: finite:: Int</tt> If non-zero, then the given value is assumed to be finite.
+* <tt>value:: value:: Float64</tt> New value for the bound.
+
+
+Changes a bound for one constraint or variable.
+If ``accmode`` equals ``accmode.con`` , a constraint bound is changed, otherwise a variable bound is changed.
+
+If ``lower`` is non-zero, then the lower bound is changed as follows:
+
+
+..math::
+    
+    \mbox{new lower bound} =
+    \begin{fence}{\{}{.}
+    \begin{array}{ll}
+    - \infty,     & \mcomp{finite}=0, \\
+    \mcomp{value} & \mbox{otherwise}. \\
+    \end{array}
+    \end{fence}
+    
+
+
+Otherwise if ``lower`` is zero, then
+
+..math::
+    
+    \mbox{new upper bound} = \begin{fence}{\{}{.} \begin{array}{ll}
+    \infty,     & \mcomp{finite}=0, \\
+    \mcomp{value} & \mbox{otherwise}. \\
+    \end{array} \end{fence}
+    
+
+
+Please note that this function automatically updates the bound key for bound,
+in particular, if the lower and upper bounds are identical, the bound key is changed to ``fixed`` .
+
+chgconbound
+-----------
+::
+  function chgconbound
+  ( task_:: MSKtask,
+      i_:: Int,
+      lower_:: Int,
+      finite_:: Int,
+      value_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index of the constraint for which the bounds should be changed.
+* <tt>lower:: lower:: Int</tt> If non-zero, then the lower bound is changed, otherwise
+                            the upper bound is changed.
+* <tt>finite:: finite:: Int</tt> If non-zero, then the given value is assumed to be finite.
+* <tt>value:: value:: Float64</tt> New value for the bound.
+
+
+Changes a bound for one constraint.
+
+If ``lower`` is non-zero, then the lower bound is changed as follows:
+
+
+..math::
+    
+    \mbox{new lower bound} =
+    \begin{fence}{\{}{.}
+    \begin{array}{ll}
+    - \infty,     & \mcomp{finite}=0, \\
+    \mcomp{value} & \mbox{otherwise}. \\
+    \end{array}
+    \end{fence}
+    
+
+
+Otherwise if ``lower`` is zero, then
+
+..math::
+    
+    \mbox{new upper bound} = \begin{fence}{\{}{.} \begin{array}{ll}
+    \infty,     & \mcomp{finite}=0, \\
+    \mcomp{value} & \mbox{otherwise}. \\
+    \end{array} \end{fence}
+    
+
+
+Please note that this function automatically updates the bound key for bound,
+in particular, if the lower and upper bounds are identical, the bound key is changed to ``fixed`` .
+
+chgvarbound
+-----------
+::
+  function chgvarbound
+  ( task_:: MSKtask,
+      j_:: Int,
+      lower_:: Int,
+      finite_:: Int,
+      value_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable for which the bounds should be changed.
+* <tt>lower:: lower:: Int</tt> If non-zero, then the lower bound is changed, otherwise
+                            the upper bound is changed.
+* <tt>finite:: finite:: Int</tt> If non-zero, then the given value is assumed to be finite.
+* <tt>value:: value:: Float64</tt> New value for the bound.
+
+
+Changes a bound for on variable.
+
+If ``lower`` is non-zero, then the lower bound is changed as follows:
+
+
+..math::
+    
+    \mbox{new lower bound} =
+    \begin{fence}{\{}{.}
+    \begin{array}{ll}
+    - \infty,     & \mcomp{finite}=0, \\
+    \mcomp{value} & \mbox{otherwise}. \\
+    \end{array}
+    \end{fence}
+    
+
+
+Otherwise if ``lower`` is zero, then
+
+..math::
+    
+    \mbox{new upper bound} = \begin{fence}{\{}{.} \begin{array}{ll}
+    \infty,     & \mcomp{finite}=0, \\
+    \mcomp{value} & \mbox{otherwise}. \\
+    \end{array} \end{fence}
+    
+
+
+Please note that this function automatically updates the bound key for bound,
+in particular, if the lower and upper bounds are identical, the bound key is changed to ``fixed`` .
+
+commitchanges
+-------------
+::
+  function commitchanges(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Commits all cached problem changes to the task. It is usually not necessary explicitly to call this function since changes will be committed automatically when required.
+
+deletesolution
+--------------
+::
+  function deletesolution
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Undefine a solution and frees the memory it uses.
+
+dualsensitivity
+---------------
+::
+  function dualsensitivity
+  ( task_:: MSKtask,
+      subj_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subj:: subj:: Array{Int}</tt> Index of objective coefficients to analyze.
+
+
+Calculates sensitivity information for objective
+coefficients. The indexes of the coefficients to analyze are
+
+..math::
+    
+    \{\mcomp{subj}[i] | i \in 0,\ldots,\mcomp{numj}-1\}
+    
+
+The results are returned so that e.g :math:`\mcomp{leftprice}[j]` 
+is the left shadow price of the objective coefficient with
+index :math:`\mcomp{subj}[j]` .
+
+The type of sensitivity analysis to perform (basis or optimal
+partition) is controlled by the parameter ``iparam.sensitivity_type`` .
+
+
+
+getacol
+-------
+::
+  function getacol
+  ( task_:: MSKtask,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the column.
+
+
+Obtains one row of :math:`A` in a sparse format.
+
+getacolnumnz
+------------
+::
+  function getacolnumnz
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index of the column.
+
+
+Obtains the number of non-zero elements in one column of :math:`A` .
+
+getacolslicetrip
+----------------
+::
+  function getacolslicetrip
+  ( task_:: MSKtask,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>first:: first:: Int</tt> Index of the first column in the sequence.
+* <tt>last:: last:: Int</tt> Index of the last column in the sequence plus one.
+
+
+Obtains a sequence of columns  from :math:`A` in a sparse triplet
+format.
+
+
+getaij
+------
+::
+  function getaij
+  ( task_:: MSKtask,
+      i_:: Int,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Row index of the coefficient to be returned.
+* <tt>j:: j:: Int</tt> Column index of the coefficient to be returned.
+
+
+Obtains a single coefficient in :math:`A` .
+
+getapiecenumnz
+--------------
+::
+  function getapiecenumnz
+  ( task_:: MSKtask,
+      firsti_:: Int,
+      lasti_:: Int,
+      firstj_:: Int,
+      lastj_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>firsti:: firsti:: Int</tt> Index of the first row in the rectangular piece.
+* <tt>lasti:: lasti:: Int</tt> Index of the last row plus one in the rectangular piece.
+* <tt>firstj:: firstj:: Int</tt> Index of the first column in the rectangular piece.
+* <tt>lastj:: lastj:: Int</tt> Index of the last column plus one in the rectangular piece.
+
+
+Obtains the number non-zeros in a rectangular piece of :math:`A` the number
+
+
+..math::
+    
+    \begin{fence}{|}{|}\{ (i,j): ~ a_{i,j} \not{=} 0,~ \mcomp{firsti} \leq i \leq \mcomp{lasti}-1, ~\mcomp{firstj} \leq j \leq \mcomp{lastj}-1\} \end{fence}
+    
+
+
+where :math:`|\mathcal{I}|` means the number of elements in the set :math:`\mathcal{I}` .
+
+
+This function is not an efficient way to obtain the number of non-zeros
+in one row or column. In that case use the function ``task.getarownumnz`` or ``task.getacolnumnz`` .
+
+getarow
+-------
+::
+  function getarow
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index of the row or column.
+
+
+Obtains one row of :math:`A` in a sparse format.
+
+getarownumnz
+------------
+::
+  function getarownumnz
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index of the row or column.
+
+
+Obtains the number of non-zero elements in one row of :math:`A` .
+
+getarowslicetrip
+----------------
+::
+  function getarowslicetrip
+  ( task_:: MSKtask,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>first:: first:: Int</tt> Index of the first row or column in the sequence.
+* <tt>last:: last:: Int</tt> Index of the last row or column in the sequence plus one.
+
+
+Obtains a sequence of rows  from :math:`A` in a sparse triplets
+format.
+
+
+getaslice
+---------
+::
+  function getaslice
+  ( task_:: MSKtask,
+      accmode_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>accmode:: accmode:: Int32</tt> Defines whether a column slice or a row slice is requested.
+* <tt>first:: first:: Int</tt> Index of the first row or column in the sequence.
+* <tt>last:: last:: Int</tt> Index of the last row or column in the sequence plus one.
+
+
+Obtains a sequence of rows or columns from :math:`A` in sparse
+format.
+
+getaslicenumnz
+--------------
+::
+  function getaslicenumnz
+  ( task_:: MSKtask,
+      accmode_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>accmode:: accmode:: Int32</tt> Defines whether non-zeros are counted in a column slice or a row slice.
+* <tt>first:: first:: Int</tt> Index of the first row or column in the sequence.
+* <tt>last:: last:: Int</tt> Index of the last row or column plus one in the sequence.
+
+
+Obtains the number of non-zeros in a slice of rows or columns of :math:`A` .
+
+getbarablocktriplet
+-------------------
+::
+  function getbarablocktriplet(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains :math:`\bar{A}` in block triplet form.
+
+getbaraidx
+----------
+::
+  function getbaraidx
+  ( task_:: MSKtask,
+      idx_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>idx:: idx:: Int64</tt> Position of the element in the vectorized form.
+
+
+Obtains information about an element in :math:`\bar{A}` . Since :math:`\bar{A}` is a sparse matrix of symmetric matrixes
+then only the nonzero elements in :math:`\bar{A}` are stored in order to save space. Now :math:`\bar{A}` is stored vectorized form i.e. as one long vector.
+This function makes it possible to obtain information such as the row index and the column index of a particular element of the vectorized form of :math:`\bar{A}` .
+
+Please observe if one element of :math:`\bar{A}` is inputted multiple times then it may be stored several times in vectorized form. In that case the element with the
+highest index is the one that is used.
+
+getbaraidxij
+------------
+::
+  function getbaraidxij
+  ( task_:: MSKtask,
+      idx_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>idx:: idx:: Int64</tt> Position of the element in the vectorized form.
+
+
+Obtains information about an element in
+ :math:`\bar{A}` . Since :math:`\bar{A}` is a sparse matrix of
+symmetric matrixes only the nonzero elements in
+ :math:`\bar{A}` are stored in order to save space. Now
+ :math:`\bar{A}` is stored vectorized form i.e. as one long
+vector.  This function makes it possible to obtain
+information such as the row index and the column
+index of a particular element of the vectorized form
+of :math:`\bar{A}` .
+
+Please note that if one element of :math:`\bar{A}` is
+inputted multiple times then it may be stored
+several times in vectorized form. In that case the
+element with the highest index is the one that is
+used.
+
+getbaraidxinfo
+--------------
+::
+  function getbaraidxinfo
+  ( task_:: MSKtask,
+      idx_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>idx:: idx:: Int64</tt> The internal position of the element that should be obtained information for.
+
+
+Each nonzero element in :math:`\bar{A}_{ij}` is formed as a weighted sum of symmetric matrices. Using this function the number terms in the weighted sum can be obtained. See description of ``task.appendsparsesymmat`` for details about the weighted sum.
+
+getbarasparsity
+---------------
+::
+  function getbarasparsity(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+The matrix :math:`\bar{A}` is assumed to be a sparse
+matrix of symmetric matrices. This implies that many
+of elements in :math:`\bar{A}` is likely to be zero
+matrixes. Therefore, in order to save space only
+nonzero elements in :math:`\bar{A}` are stored on
+vectorized form. This function is used to obtain the
+sparsity pattern of :math:`\bar{A}` and the position of
+each nonzero element in the vectorized form of
+ :math:`\bar{A}` .
+
+getbarcblocktriplet
+-------------------
+::
+  function getbarcblocktriplet(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains :math:`\bar{C}` in block triplet form.
+
+getbarcidx
+----------
+::
+  function getbarcidx
+  ( task_:: MSKtask,
+      idx_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>idx:: idx:: Int64</tt> Index of the element that should be obtained information about.
+
+
+Obtains information about an element in :math:`\bar{c}` .
+
+getbarcidxinfo
+--------------
+::
+  function getbarcidxinfo
+  ( task_:: MSKtask,
+      idx_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>idx:: idx:: Int64</tt> Index of element that should be obtained information about. The value is an index of a symmetric sparse variable.
+
+
+Obtains information about the :math:`\bar{c}_{ij}` .
+
+getbarcidxj
+-----------
+::
+  function getbarcidxj
+  ( task_:: MSKtask,
+      idx_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>idx:: idx:: Int64</tt> Index of the element that should be obtained information about.
+
+
+Obtains the row index of an element in :math:`\bar{c}` .
+
+getbarcsparsity
+---------------
+::
+  function getbarcsparsity(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Internally only the nonzero elements of :math:`\bar{c}` is stored
+
+in a vector. This function returns which elements :math:`\bar{c}` that are nonzero (in ``subj`` ) and their internal position (in ``idx`` ). Using the position detailed information about each nonzero :math:`\bar{C}_j` can be obtained
+using ``task.getbarcidxinfo`` and ``task.getbarcidx`` .
+
+getbarsj
+--------
+::
+  function getbarsj
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>j:: j:: Int</tt> Index of the semidefinite variable.
+
+
+Obtains the dual solution for a semidefinite variable. Only the lower triangle part of :math:`\bar{s}_j` is returned because the matrix by construction is symmetric. The format is that the columns are stored sequentially in the natural order.
+
+getbarvarname
+-------------
+::
+  function getbarvarname
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index.
+
+
+Obtains a name of a semidefinite variable.
+
+getbarvarnameindex
+------------------
+::
+  function getbarvarnameindex
+  ( task_:: MSKtask,
+      somename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>somename:: somename:: String</tt> The requested name is copied to this buffer.
+
+
+Obtains the index of name of semidefinite variable.
+
+getbarvarnamelen
+----------------
+::
+  function getbarvarnamelen
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index.
+
+
+Obtains the length of a name of a semidefinite variable.
+
+getbarxj
+--------
+::
+  function getbarxj
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>j:: j:: Int</tt> Index of the semidefinite variable.
+
+
+Obtains the primal solution for a semidefinite variable. Only the lower triangle part of :math:`\bar{x}_j` is returned because the matrix by construction is symmetric. The format is that the columns are stored sequentially in the natural order.
+
+getbound
+--------
+::
+  function getbound
+  ( task_:: MSKtask,
+      accmode_:: Int32,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>accmode:: accmode:: Int32</tt> Defines if operations are performed row-wise (constraint-oriented) or column-wise (variable-oriented).
+* <tt>i:: i:: Int</tt> Index of the constraint or variable for which the bound information should be obtained.
+
+
+Obtains bound information for one constraint or variable.
+
+getboundslice
+-------------
+::
+  function getboundslice
+  ( task_:: MSKtask,
+      accmode_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>accmode:: accmode:: Int32</tt> Defines if operations are performed row-wise (constraint-oriented) or column-wise (variable-oriented).
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains bounds information for a sequence of variables or constraints.
+
+getc
+----
+::
+  function getc(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains all objective coefficients :math:`c` .
+
+getcfix
+-------
+::
+  function getcfix(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the fixed term in the objective.
+
+getcj
+-----
+::
+  function getcj
+  ( task_:: MSKtask,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable for which c coefficient should be obtained.
+
+
+Obtains one coefficient of :math:`c` .
+
+getconbound
+-----------
+::
+  function getconbound
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index of the constraint for which the bound information should be obtained.
+
+
+Obtains bound information for one constraint.
+
+getconboundslice
+----------------
+::
+  function getconboundslice
+  ( task_:: MSKtask,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains bounds information for a slice of the constraints.
+
+getcone
+-------
+::
+  function getcone
+  ( task_:: MSKtask,
+      k_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>k:: k:: Int</tt> Index of the cone constraint.
+
+
+Obtains a conic constraint.
+
+getconeinfo
+-----------
+::
+  function getconeinfo
+  ( task_:: MSKtask,
+      k_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>k:: k:: Int</tt> Index of the conic constraint.
+
+
+Obtains information about a conic constraint.
+
+getconename
+-----------
+::
+  function getconename
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index.
+
+
+Obtains a name of a cone.
+
+getconenameindex
+----------------
+::
+  function getconenameindex
+  ( task_:: MSKtask,
+      somename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>somename:: somename:: String</tt> The name which should be checked.
+
+
+Checks whether the name ``somename`` has been assigned  to any cone. If it has been assigned to cone, then index of the cone is reported.
+
+getconenamelen
+--------------
+::
+  function getconenamelen
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index.
+
+
+Obtains the length of a name of a cone.
+
+getconname
+----------
+::
+  function getconname
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index.
+
+
+Obtains a name of a constraint.
+
+getconnameindex
+---------------
+::
+  function getconnameindex
+  ( task_:: MSKtask,
+      somename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>somename:: somename:: String</tt> The name which should be checked.
+
+
+Checks whether the name ``somename`` has been assigned to any constraint. If it has been assigned to constraint, then index of the constraint is reported.
+
+getconnamelen
+-------------
+::
+  function getconnamelen
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index.
+
+
+Obtains the length of a name of a constraint variable.
+
+getcslice
+---------
+::
+  function getcslice
+  ( task_:: MSKtask,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains a sequence of elements in :math:`c` .
+
+getdbi
+------
+::
+  function getdbi
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      accmode_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>accmode:: accmode:: Int32</tt> Defines whether sub contains constraint or variable indexes.
+* <tt>sub:: sub:: Array{Int}</tt> Indexes of constraints or variables.
+
+
+Deprecated.
+
+Obtains the dual bound infeasibility.
+
+getdcni
+-------
+::
+  function getdcni
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> Constraint indexes to calculate equation infeasibility for.
+
+
+Deprecated.
+
+Obtains the dual cone infeasibility.
+
+getdeqi
+-------
+::
+  function getdeqi
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      accmode_:: Int32,
+      sub_:: Array{Int},
+      normalize_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>accmode:: accmode:: Int32</tt> Defines whether equation infeasibilities for constraints or for variables are retrieved.
+* <tt>sub:: sub:: Array{Int}</tt> Indexes of constraints or variables.
+* <tt>normalize:: normalize:: Int</tt> If non-zero, normalize with largest absolute value of input data.
+
+
+Deprecated.
+
+Obtains the dual equation infeasibility.
+If ``acmode`` is ``accmode.con`` then
+
+..math::
+    
+    \comp{pbi}[i] = \abs{ (-y + s_l^c - s_u^c)_{\comp{sub}[i]} }  \quad \mathtt{for} \quad i=0,\ldots,\comp{len-1}
+    
+
+If ``acmode`` is ``accmode.var`` then
+
+..math::
+    
+    \comp{pbi}[i] = \abs{(A^T y + s_l^x - s_u^x - c)_{\comp{sub}[i]}}  \quad \mathtt{for} \quad i=0,\ldots,\comp{len-1}
+    
+
+
+getdimbarvarj
+-------------
+::
+  function getdimbarvarj
+  ( task_:: MSKtask,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the semidefinite variable whose dimension is requested.
+
+
+Obtains the dimension of a symmetric matrix variable.
+
+getdouinf
+---------
+::
+  function getdouinf
+  ( task_:: MSKtask,
+      whichdinf_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichdinf:: whichdinf:: Int32</tt> A double float information item.
+
+
+Obtains a double information item from the task information database.
+
+getdouparam
+-----------
+::
+  function getdouparam
+  ( task_:: MSKtask,
+      param_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>param:: param:: Int32</tt> Which parameter.
+
+
+Obtains the value of a double parameter.
+
+getdualobj
+----------
+::
+  function getdualobj
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Computes the dual objective value associated with the solution. Note if the solution is a primal infeasibility certificate, then the fixed term in the objective value is not included.
+
+getdviolbarvar
+--------------
+::
+  function getdviolbarvar
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> An array of indexes of barx variables.
+
+
+Let :math:`(\bar{S}_j)^*` be the value of variable :math:`\bar{S}_j` for the specified solution.  Then the dual violation of the solution associated with variable :math:`\bar{S}_j` is given by
+
+..math::
+    
+    \max(-\lambda_{\min}(\bar{S}_j),0.0).
+    
+
+Both when the solution is a certificate of primal infeasibility or when it is dual feasibleness solution the violation should be small.
+
+getdviolcon
+-----------
+::
+  function getdviolcon
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> An array of indexes of constraints.
+
+
+The violation of the dual solution associated with the :math:`i` 'th constraint is computed as follows
+
+..math::
+    
+    \max(\rho((s_l^c)_i^*,(b_l^c)_i),\rho((s_u^c)_i^*,-(b_u^c)_i),|-y_i+(s_l^c)_i^*-(s_u^c)_i^*|)
+    
+
+where
+
+..math::
+    
+    \rho(x,l) =
+    \begin{fence}{\{}{.}
+    \begin{array}{ll}
+    -x,   & l > -\infty , \\
+    |x|, &  \mbox{otherwise}\\
+    \end{array}
+    \end{fence}
+    
+
+Both when the solution is a certificate of primal infeasibility or it is a dual feasibleness solution the violation should be small.
+
+getdviolcones
+-------------
+::
+  function getdviolcones
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> An array of indexes of barx variables.
+
+
+Let :math:`(s_n^x)^*` be the value of variable :math:`(s_n^x)` for the specified solution. For simplicity let us assume that :math:`s_n^x` is a member of quadratic cone, then the violation is computed as follows
+
+..math::
+    
+    \begin{fence}{\{}{.}
+    \begin{array}{ll}
+    \max(0,\norm{(s_n^x)_{2;n}}^*-(s_n^x)_1^*) / \sqrt{2}, & (s_n^x)^* \geq -\norm{(s_n^x)_{2:n}^*}, \\
+    \norm{(s_n^x)^*}, & \mbox{otherwise.}
+    \end{array}
+    \end{fence}
+    
+
+Both when the solution is a certificate of primal infeasibility or when it is a dual feasibleness solution the violation should be small.
+
+getdviolvar
+-----------
+::
+  function getdviolvar
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> An array of indexes of x variables.
+
+
+The violation of the dual solution associated with the :math:`j` 'th variable is computed as follows
+
+..math::
+    
+    \max(\rho((s_l^x)_i^*,(b_l^x)_i),\rho((s_u^x)_i^*,-(b_u^x)_i),|\sum{j=\mskidxbeg}^{\mskidxend{numcon}} a_{ij} y_i+(s_l^x)_i^*-(s_u^x)_i^* - \tau c_j|)
+    
+
+where
+
+..math::
+    
+    \rho(x,l) =
+    \begin{fence}{\{}{.}
+    \begin{array}{ll}
+    -x,   & l > -\infty , \\
+    |x|, &  \mbox{otherwise}\\
+    \end{array}
+    \end{fence}
+    
+
+
+ :math:`\tau=0` if the solution is certificate of dual infeasibility and :math:`\tau=1` otherwise. The formula for computing the violation is only shown
+for linear case but is generalized appropriately for the more general problems.
+
+getinfeasiblesubproblem
+-----------------------
+::
+  function getinfeasiblesubproblem
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Which solution to use when determining the infeasible subproblem.
+
+
+Given the solution is a certificate of primal or dual infeasibility then a primal or dual infeasible subproblem is obtained respectively.
+The subproblem tend to be much smaller than the original problem and hence it easier to locate the infeasibility inspecting the subproblem than the original problem.
+
+For the procedure to be useful then it is important to assigning meaningful names to constraints, variables etc. in the original task because those names will be duplicated
+in the subproblem.
+
+The function is only applicable to linear and conic quadratic optimization problems.
+
+
+
+getinti
+-------
+::
+  function getinti
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> Variable indexes for which to calculate the integer infeasibility.
+
+
+Deprecated.
+
+Obtains the primal equation infeasibility.
+
+..math::
+    
+    \comp{peqi}[i] =  \abs{(Ax-x^c)_{\comp{sub}[i]}} \quad \mathtt{for} \quad i=0,\ldots,\comp{len}-1.
+    
+
+
+getintinf
+---------
+::
+  function getintinf
+  ( task_:: MSKtask,
+      whichiinf_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichiinf:: whichiinf:: Int32</tt> Specifies an information item.
+
+
+Obtains an integer information item from the task information database.
+
+getintparam
+-----------
+::
+  function getintparam
+  ( task_:: MSKtask,
+      param_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>param:: param:: Int32</tt> Which parameter.
+
+
+Obtains the value of an integer parameter.
+
+getlenbarvarj
+-------------
+::
+  function getlenbarvarj
+  ( task_:: MSKtask,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the semidefinite variable whose length if requested.
+
+
+Obtains the length of the :math:`j` th semidefinite variable i.e. the number of elements in the triangular part.
+
+getlintinf
+----------
+::
+  function getlintinf
+  ( task_:: MSKtask,
+      whichliinf_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichliinf:: whichliinf:: Int32</tt> Specifies an information item.
+
+
+Obtains an integer information item from the task information database.
+
+getmaxnumanz
+------------
+::
+  function getmaxnumanz(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains number of preallocated non-zeros in :math:`A` . When this number of non-zeros is reached MOSEK will automatically allocate more space for :math:`A` .
+
+getmaxnumbarvar
+---------------
+::
+  function getmaxnumbarvar(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of semidefinite variables.
+
+getmaxnumcon
+------------
+::
+  function getmaxnumcon(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of preallocated constraints in the optimization task. When this number of constraints is reached MOSEK will automatically allocate more space for constraints.
+
+getmaxnumcone
+-------------
+::
+  function getmaxnumcone(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of preallocated cones in the optimization task. When this number of cones is reached MOSEK will automatically allocate space for more cones.
+
+getmaxnumqnz
+------------
+::
+  function getmaxnumqnz(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of preallocated non-zeros for :math:`Q` (both objective and constraints). When this number of non-zeros is reached MOSEK will automatically allocate more space for :math:`Q` .
+
+getmaxnumvar
+------------
+::
+  function getmaxnumvar(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of preallocated variables in the optimization task. When this number of variables is reached MOSEK will automatically allocate more space for constraints.
+
+getmemusage
+-----------
+::
+  function getmemusage(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains information about the amount of memory used by a task.
+
+getnumanz
+---------
+::
+  function getnumanz(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of non-zeros in :math:`A` .
+
+getnumanz64
+-----------
+::
+  function getnumanz64(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of non-zeros in :math:`A` .
+
+getnumbarablocktriplets
+-----------------------
+::
+  function getnumbarablocktriplets(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains an upper bound on the number of elements in the block triplet form of :math:`\bar{A}` .
+
+getnumbaranz
+------------
+::
+  function getnumbaranz(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Get the number of nonzero elements in :math:`\bar{A}` .
+
+getnumbarcblocktriplets
+-----------------------
+::
+  function getnumbarcblocktriplets(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains an upper bound on the number of elements in the block triplet form of :math:`\bar{C}` .
+
+getnumbarcnz
+------------
+::
+  function getnumbarcnz(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of nonzero elements in :math:`\bar{c}` .
+
+getnumbarvar
+------------
+::
+  function getnumbarvar(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of semidefinite variables.
+
+getnumcon
+---------
+::
+  function getnumcon(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of constraints.
+
+getnumcone
+----------
+::
+  function getnumcone(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of cones.
+
+getnumconemem
+-------------
+::
+  function getnumconemem
+  ( task_:: MSKtask,
+      k_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>k:: k:: Int</tt> Index of the cone.
+
+
+Obtains the number of members in a cone.
+
+getnumintvar
+------------
+::
+  function getnumintvar(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of integer-constrained variables.
+
+getnumparam
+-----------
+::
+  function getnumparam
+  ( task_:: MSKtask,
+      partype_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>partype:: partype:: Int32</tt> Parameter type.
+
+
+Obtains the number of parameters of a given type.
+
+getnumqconknz
+-------------
+::
+  function getnumqconknz
+  ( task_:: MSKtask,
+      k_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>k:: k:: Int</tt> Index of the constraint for which the number of non-zero quadratic terms should be obtained.
+
+
+Obtains the number of non-zero quadratic terms in a constraint.
+
+getnumqconknz64
+---------------
+::
+  function getnumqconknz64
+  ( task_:: MSKtask,
+      k_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>k:: k:: Int</tt> Index of the constraint for which the number quadratic terms should be obtained.
+
+
+Obtains the number of non-zero quadratic terms in a constraint.
+
+getnumqobjnz
+------------
+::
+  function getnumqobjnz(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of non-zero quadratic terms in the objective.
+
+getnumsymmat
+------------
+::
+  function getnumsymmat(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Get the number of symmetric matrixes stored in the vector :math:`E` .
+
+getnumvar
+---------
+::
+  function getnumvar(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the number of variables.
+
+getobjname
+----------
+::
+  function getobjname(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the name assigned to the objective function.
+
+getobjnamelen
+-------------
+::
+  function getobjnamelen(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the length of the name assigned to the objective function.
+
+getobjsense
+-----------
+::
+  function getobjsense(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Gets the objective sense of the task.
+
+getpbi
+------
+::
+  function getpbi
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      accmode_:: Int32,
+      sub_:: Array{Int},
+      normalize_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>accmode:: accmode:: Int32</tt> Defines whether bound infeasibilities related to constraints or variable are retrieved.
+* <tt>sub:: sub:: Array{Int}</tt> An array of constraint or variable indexes.
+* <tt>normalize:: normalize:: Int</tt> If non-zero, normalize with largest absolute value of input data.
+
+
+Deprecated.
+
+Obtains the primal bound infeasibility. If ``acmode`` is ``accmode.con`` then
+
+..math::
+    
+    \comp{pbi}[i] = \max(x^c_{\comp{sub[i]}} - u^c_{\comp{sub[i]}} , l^c_{\comp{sub[i]}} - x^c_{\comp{sub[i]}},0) \quad \mathtt{for} \quad i=0,\ldots,\comp{len-1}
+    
+
+
+If ``acmode`` is ``accmode.var`` then
+
+..math::
+    
+    \comp{pbi}[i] = \max(x_{\comp{sub[i]}} - u^x_{\comp{sub[i]}} , l^x_{\comp{sub[i]}} - x_{\comp{sub[i]}},0) \quad \mathtt{for} \quad i=0,\ldots,\comp{len-1}
+    
+
+
+getpcni
+-------
+::
+  function getpcni
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> Constraint indexes for which to calculate the equation infeasibility.
+
+
+Deprecated.
+
+getpeqi
+-------
+::
+  function getpeqi
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int},
+      normalize_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> Constraint indexes for which to calculate the equation infeasibility.
+* <tt>normalize:: normalize:: Int</tt> If non-zero, normalize with largest absolute value of input data.
+
+
+Deprecated.
+
+Obtains the primal equation infeasibility.
+
+..math::
+    
+    \comp{peqi}[i] =  \abs{(Ax-x^c)_{\comp{sub}[i]}} \quad \mathtt{for} \quad i=0,\ldots,\comp{len}-1.
+    
+
+
+getprimalobj
+------------
+::
+  function getprimalobj
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Computes the primal objective value for the desired solution. Note if the solution is an infeasibility certificate, then the fixed term in the objective is not included.
+
+getprobtype
+-----------
+::
+  function getprobtype(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the problem type.
+
+getprosta
+---------
+::
+  function getprosta
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the problem status.
+
+getpviolbarvar
+--------------
+::
+  function getpviolbarvar
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> An array of indexes of barx variables.
+
+
+Let :math:`(\bar{X}_j)^*` be the value of variable :math:`\bar{X}_j` for the specified solution.  Then the primal violation of the solution associated with variable :math:`\bar{X}_j` is given by
+
+..math::
+    
+    \max(-\lambda_{\min}(\bar{X}_j),0.0).
+    
+
+
+getpviolcon
+-----------
+::
+  function getpviolcon
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> An array of indexes of constraints.
+
+
+The primal violation of the solution associated of constraint is computed by
+
+..math::
+    
+    \max(l_i^c \tau - (x_i^c)^*),(x_i^c)^* \tau - u_i^c\tau,|\sum_{j=\mskidxbeg}^{\mskidxend{numvar}} a_{ij} x_j^* - x_i^c|)
+    
+
+where :math:`\tau` is defined as follows. If the solution is a certificate of dual infeasibility, then :math:`\tau=0` and otherwise :math:`\tau=1` . Both when the solution is a valid certificate of dual infeasibility or when it is primal
+feasibleness solution the violation should be small. The above is only shown for linear case but is appropriately generalized for the other cases.
+
+getpviolcones
+-------------
+::
+  function getpviolcones
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> An array of indexes of barx variables.
+
+
+Let :math:`x^*` be the value of variable :math:`x` for the specified solution. For simplicity let us assume that :math:`x` is a member of quadratic cone, then the violation is computed as follows
+
+..math::
+    
+    \begin{fence}{\{}{.}
+    \begin{array}{ll}
+    \max(0,\norm{x_{2;n}}-x_1) / \sqrt{2}, & x_1 \geq -\norm{x_{2:n}}, \\
+    \norm{x}, & \mbox{otherwise.}
+    \end{array}
+    \end{fence}
+    
+
+Both when the solution is a certificate of dual infeasibility or when it is a primal feasibleness solution the violation should be small.
+
+getpviolvar
+-----------
+::
+  function getpviolvar
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sub_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sub:: sub:: Array{Int}</tt> An array of indexes of x variables.
+
+
+Let :math:`x_j^*` be the value of variable :math:`x_j` for the specified solution.  Then the primal violation of the solution associated with variable :math:`x_j` is given by
+
+..math::
+    
+    \max(l_j^x \tau - x_j^*,x_j^* - u_j^x\tau).
+    
+
+where :math:`\tau` is defined as follows. If the solution is a certificate of dual infeasibility, then :math:`\tau=0` and otherwise :math:`\tau=1` . Both when the solution is a valid certificate of dual infeasibility or when it is primal
+feasibleness solution the violation should be small.
+
+getqconk
+--------
+::
+  function getqconk
+  ( task_:: MSKtask,
+      k_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>k:: k:: Int</tt> Which constraint.
+
+
+Obtains all the quadratic terms in a constraint. The quadratic
+terms are stored sequentially
+ ``qcsubi`` , ``qcsubj`` , and ``qcval`` .
+
+getqobj
+-------
+::
+  function getqobj(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the quadratic terms in the objective. The required quadratic terms
+are stored sequentially in ``qosubi`` , ``qosubj`` , and ``qoval`` .
+
+getqobj64
+---------
+::
+  function getqobj64(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the quadratic terms in the objective. The required quadratic terms
+are stored sequentially in ``qosubi`` , ``qosubj`` , and ``qoval`` .
+
+getqobjij
+---------
+::
+  function getqobjij
+  ( task_:: MSKtask,
+      i_:: Int,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Row index of the coefficient.
+* <tt>j:: j:: Int</tt> Column index of coefficient.
+
+
+Obtains one coefficient :math:`q_{ij}^o` in the quadratic term of the objective.
+
+getreducedcosts
+---------------
+::
+  function getreducedcosts
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> See the documentation for a full description.
+* <tt>last:: last:: Int</tt> See the documentation for a full description.
+
+
+Computes the reduced costs for a sequence of variables and return them in the variable ``redcosts`` i.e.
+
+
+..math::
+  \label{ais-eq-redcost}
+  \mathtt{redcosts}[j-\mathtt{first}] = (s_l^x)_j-(s_u^x)_j, ~j=\mathtt{first},\ldots,\mskidxend{last}.
+  
+
+getskc
+------
+::
+  function getskc
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the status keys for the constraints.
+
+getskcslice
+-----------
+::
+  function getskcslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains the status keys for the constraints.
+
+getskx
+------
+::
+  function getskx
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the status keys for the scalar variables.
+
+getskxslice
+-----------
+::
+  function getskxslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains the status keys for the variables.
+
+getslc
+------
+::
+  function getslc
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the :math:`s_l^c` vector for a solution.
+
+getslcslice
+-----------
+::
+  function getslcslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains a slice of the :math:`s_l^c` vector for a solution.
+
+getslx
+------
+::
+  function getslx
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the :math:`s_l^x` vector for a solution.
+
+getslxslice
+-----------
+::
+  function getslxslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains a slice of the :math:`s_l^x` vector for a solution.
+
+getsnx
+------
+::
+  function getsnx
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the :math:`s_n^x` vector for a solution.
+
+getsnxslice
+-----------
+::
+  function getsnxslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains a slice of the :math:`s_n^x` vector for a solution.
+
+getsolsta
+---------
+::
+  function getsolsta
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the solution status.
+
+getsolution
+-----------
+::
+  function getsolution
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the complete solution.
+
+Consider the case of linear programming. The primal problem is given by
+
+..math::
+    
+    \begin{array}{lccccl}
+    \mbox{minimize}              &      &      & c^T x+c^f &      &        \\
+    \mbox{subject to} &  l^c & \leq & A x       & \leq & u^c,     \\
+    &  l^x & \leq & x         & \leq & u^x.   \\
+    \end{array}
+    
+
+and the corresponding dual problem is
+
+..math::
+    
+    \begin{array}{lccl}
+    \mbox{maximize}   & (l^c)^T s_l^c - (u^c)^T s_u^c         &  \\
+    & + (l^x)^T s_l^x - (u^x)^T s_u^x + c^f &  \\
+    \mbox{subject to} & A^T y + s_l^x - s_u^x                 & = & c, \\
+    & -y    + s_l^c - s_u^c                 & = & 0, \\
+    & s_l^c,s_u^c,s_l^x,s_u^x \geq 0.       &   &    \\
+    \end{array}
+    
+
+In this case the mapping between variables and arguments
+to the function is as follows:
+
+``xx`` :
+    Corresponds to variable :math:`x` .
+
+``y`` :
+    Corresponds to variable :math:`y` .
+
+``slc`` :
+    Corresponds to variable :math:`s_l^c` .
+
+``suc`` :
+    Corresponds to variable :math:`s_u^c` .
+
+``slx`` :
+    Corresponds to variable :math:`s_l^x` .
+
+``sux`` :
+    Corresponds to variable :math:`s_u^x` .
+
+``xc`` :
+    Corresponds to :math:`Ax` .
+
+
+
+The meaning of the values returned by this function depend on
+the *solution status* returned in the argument
+ ``solsta`` . The most important possible values of ``solsta`` are:
+
+``solsta.optimal``
+    An optimal solution satisfying the optimality criteria for continuous problems is returned.
+
+``solsta.integer_optimal``
+    An optimal solution satisfying the optimality criteria for integer problems is returned.
+
+``solsta.prim_feas``
+    A solution satisfying the feasibility criteria.
+
+``solsta.prim_infeas_cer``
+    A primal certificate of infeasibility is returned.
+
+``solsta.dual_infeas_cer``
+    A dual certificate of infeasibility is returned.
+
+
+
+getsolutioni
+------------
+::
+  function getsolutioni
+  ( task_:: MSKtask,
+      accmode_:: Int32,
+      i_:: Int,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>accmode:: accmode:: Int32</tt> Defines whether solution information for a constraint or for a variable is retrieved.
+* <tt>i:: i:: Int</tt> Index of the constraint or variable.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the primal and dual solution information for a single constraint or variable.
+
+getsolutioninf
+--------------
+::
+  function getsolutioninf
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Deprecated. Use ``task.getsolutioninfo`` instead.
+
+getsolutioninfo
+---------------
+::
+  function getsolutioninfo
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains information about a solution.
+
+getsolutionslice
+----------------
+::
+  function getsolutionslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      solitem_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>solitem:: solitem:: Int32</tt> Which part of the solution is required.
+* <tt>first:: first:: Int</tt> Index of the first value in the slice.
+* <tt>last:: last:: Int</tt> Value of the last index+1 in the slice.
+
+
+Obtains a slice of the solution.
+
+Consider the case of linear programming. The primal problem is given by
+
+..math::
+    
+    \begin{array}{lccccl}
+    \mbox{minimize}              &      &      & c^T x+c^f &      &        \\
+    \mbox{subject to} &  l^c & \leq & A x       & \leq & u^c,     \\
+    &  l^x & \leq & x         & \leq & u^x.   \\
+    \end{array}
+    
+
+and the corresponding dual problem is
+
+..math::
+    
+    \begin{array}{lccl}
+    \mbox{maximize}   & (l^c)^T s_l^c - (u^c)^T s_u^c         &  \\
+    & + (l^x)^T s_l^x - (u^x)^T s_u^x + c^f &  \\
+    \mbox{subject to} & A^T y + s_l^x - s_u^x                 & = & c, \\
+    & -y    + s_l^c - s_u^c                 & = & 0, \\
+    & s_l^c,s_u^c,s_l^x,s_u^x \geq 0.       &   &    \\
+    \end{array}
+    
+
+The ``solitem`` argument determines which part of the solution is returned:
+
+``solitem.xx`` :
+    The variable ``values`` return :math:`x` .
+
+``solitem.y`` :
+    The variable ``values`` return :math:`y` .
+
+``solitem.slc`` :
+    The variable ``values`` return :math:`s_l^c` .
+
+``solitem.suc`` :
+    The variable ``values`` return :math:`s_u^c` .
+
+``solitem.slx`` :
+    The variable ``values`` return :math:`s_l^x` .
+
+``solitem.sux`` :
+    The variable ``values`` return :math:`s_u^x` .
+
+
+
+A conic optimization problem has the same primal
+variables as in the linear case. Recall that the dual
+of a conic optimization problem is given by:
+
+..math::
+    
+    \begin{array}{lccccc}
+    \mbox{maximize}   & (l^c)^T s_l^c - (u^c)^T s_u^c         &      &    \\
+    & +(l^x)^T s_l^x - (u^x)^T s_u^x + c^f  &      &    \\
+    \mbox{subject to} & A^T y + s_l^x - s_u^x + s_n^x         & =    & c, \\
+    & -y + s_l^c - s_u^c                    & =    & 0, \\
+    & s_l^c,s_u^c,s_l^x,s_u^x               & \geq & 0, \\
+    & s_n^x \in \dcone                      &      &    \\
+    \end{array}
+    
+
+This introduces one additional dual variable
+ :math:`s_n^x` . This variable can be acceded by selecting
+ ``solitem`` as ``solitem.snx`` .
+
+The meaning of the values returned by this function also depends on
+the *solution status* which can be obtained with
+ ``task.getsolsta`` . Depending
+on the solution status ``value`` will be:
+
+``solsta.optimal``
+    A part of the  optimal solution satisfying the optimality criteria for continuous problems.
+
+``solsta.integer_optimal``
+    A part of the  optimal solution satisfying the optimality criteria for integer problems.
+
+``solsta.prim_feas``
+    A part of the solution satisfying the feasibility criteria.
+
+``solsta.prim_infeas_cer``
+    A part of the primal certificate of infeasibility.
+
+``solsta.dual_infeas_cer``
+    A part of the dual certificate of infeasibility.
+
+
+
+getsparsesymmat
+---------------
+::
+  function getsparsesymmat
+  ( task_:: MSKtask,
+      idx_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>idx:: idx:: Int64</tt> Index of the matrix to get.
+
+
+Get a single symmetric matrix from the matrix store.
+
+getstrparam
+-----------
+::
+  function getstrparam
+  ( task_:: MSKtask,
+      param_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>param:: param:: Int32</tt> Which parameter.
+
+
+Obtains the value of a string parameter.
+
+getstrparamlen
+--------------
+::
+  function getstrparamlen
+  ( task_:: MSKtask,
+      param_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>param:: param:: Int32</tt> Which parameter.
+
+
+Obtains the length of a string parameter.
+
+getsuc
+------
+::
+  function getsuc
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the :math:`s_u^c` vector for a solution.
+
+getsucslice
+-----------
+::
+  function getsucslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains a slice of the :math:`s_u^c` vector for a solution.
+
+getsux
+------
+::
+  function getsux
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the :math:`s_u^x` vector for a solution.
+
+getsuxslice
+-----------
+::
+  function getsuxslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains a slice of the :math:`s_u^x` vector for a solution.
+
+getsymmatinfo
+-------------
+::
+  function getsymmatinfo
+  ( task_:: MSKtask,
+      idx_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>idx:: idx:: Int64</tt> Index of the matrix that is requested information about.
+
+
+MOSEK maintains a vector denoted :math:`E` of symmetric data matrixes. This function makes it possible to obtain important information about an data matrix in :math:`E` .
+
+gettaskname
+-----------
+::
+  function gettaskname(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the name assigned to the task.
+
+gettasknamelen
+--------------
+::
+  function gettasknamelen(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Obtains the length the task name.
+
+getvarbound
+-----------
+::
+  function getvarbound
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index of the variable for which the bound information should be obtained.
+
+
+Obtains bound information for one variable.
+
+getvarboundslice
+----------------
+::
+  function getvarboundslice
+  ( task_:: MSKtask,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains bounds information for a slice of the variables.
+
+getvarbranchdir
+---------------
+::
+  function getvarbranchdir
+  ( task_:: MSKtask,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable.
+
+
+Obtains the branching direction for a given variable :math:`j` .
+
+getvarbranchpri
+---------------
+::
+  function getvarbranchpri
+  ( task_:: MSKtask,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable.
+
+
+Obtains the branching priority for a given variable :math:`j` .
+
+getvarname
+----------
+::
+  function getvarname
+  ( task_:: MSKtask,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index.
+
+
+Obtains a name of a variable.
+
+getvarnameindex
+---------------
+::
+  function getvarnameindex
+  ( task_:: MSKtask,
+      somename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>somename:: somename:: String</tt> The name which should be checked.
+
+
+Checks whether the name ``somename`` has been assigned  to any variable. If it has been assigned to variable, then index of the variable is reported.
+
+getvarnamelen
+-------------
+::
+  function getvarnamelen
+  ( task_:: MSKtask,
+      i_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index.
+
+
+Obtains the length of a name of a variable variable.
+
+getvartype
+----------
+::
+  function getvartype
+  ( task_:: MSKtask,
+      j_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable.
+
+
+Gets the variable type of one variable.
+
+getvartypelist
+--------------
+::
+  function getvartypelist
+  ( task_:: MSKtask,
+      subj_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subj:: subj:: Array{Int}</tt> A list of variable indexes.
+
+
+Obtains the variable type of one or more variables.
+
+Upon return
+ ``vartype[k]`` is the variable type of variable
+ ``subj[k]`` .
+
+getxc
+-----
+::
+  function getxc
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the :math:`x^c` vector for a solution.
+
+getxcslice
+----------
+::
+  function getxcslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains a slice of the :math:`x^c` vector for a solution.
+
+getxx
+-----
+::
+  function getxx
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the :math:`x^x` vector for a solution.
+
+getxxslice
+----------
+::
+  function getxxslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains a slice of the :math:`x^x` vector for a solution.
+
+gety
+----
+::
+  function gety
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Obtains the :math:`y` vector for a solution.
+
+getyslice
+---------
+::
+  function getyslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+
+
+Obtains a slice of the :math:`y` vector for a solution.
+
+initbasissolve
+--------------
+::
+  function initbasissolve(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Prepare a task for use with the ``task.solvewithbasis`` function.
+
+This function should be called
+* immediately before the first call to ``task.solvewithbasis`` , and
+* immediately before any subsequent call to ``task.solvewithbasis`` if the task has been modified.
+
+
+If the basis is singular i.e. not invertible, then
+
+
+
+
+inputdata
+---------
+::
+  function inputdata
+  ( task_:: MSKtask,
+      maxnumcon_:: Int,
+      maxnumvar_:: Int,
+      c_:: Array{Float64},
+      cfix_:: Float64,
+      aptrb_:: Array{Int64},
+      aptre_:: Array{Int64},
+      asub_:: Array{Int},
+      aval_:: Array{Float64},
+      bkc_:: Array{Int32},
+      blc_:: Array{Float64},
+      buc_:: Array{Float64},
+      bkx_:: Array{Int32},
+      blx_:: Array{Float64},
+      bux_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>maxnumcon:: maxnumcon:: Int</tt> Number of preallocated constraints in the optimization task.
+* <tt>maxnumvar:: maxnumvar:: Int</tt> Number of preallocated variables in the optimization task.
+* <tt>c:: c:: Array{Float64}</tt> Linear terms of the objective as a dense vector. The lengths is the number of variables.
+* <tt>cfix:: cfix:: Float64</tt> Fixed term in the objective.
+* <tt>aptrb:: aptrb:: Array{Int64}</tt> Row or column end pointers.
+* <tt>aptre:: aptre:: Array{Int64}</tt> Row or column start pointers.
+* <tt>asub:: asub:: Array{Int}</tt> Coefficient subscripts.
+* <tt>aval:: aval:: Array{Float64}</tt> Coefficient values.
+* <tt>bkc:: bkc:: Array{Int32}</tt> Bound keys for the constraints.
+* <tt>blc:: blc:: Array{Float64}</tt> Lower bounds for the constraints.
+* <tt>buc:: buc:: Array{Float64}</tt> Upper bounds for the constraints.
+* <tt>bkx:: bkx:: Array{Int32}</tt> Bound keys for the variables.
+* <tt>blx:: blx:: Array{Float64}</tt> Lower bounds for the variables.
+* <tt>bux:: bux:: Array{Float64}</tt> Upper bounds for the variables.
+
+
+Input the linear part of an optimization problem.
+
+
+
+isdouparname
+------------
+::
+  function isdouparname
+  ( task_:: MSKtask,
+      parname_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>parname:: parname:: String</tt> Parameter name.
+
+
+Checks whether ``parname`` is a valid double parameter name.
+
+isintparname
+------------
+::
+  function isintparname
+  ( task_:: MSKtask,
+      parname_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>parname:: parname:: String</tt> Parameter name.
+
+
+Checks whether ``parname`` is a valid integer parameter name.
+
+isstrparname
+------------
+::
+  function isstrparname
+  ( task_:: MSKtask,
+      parname_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>parname:: parname:: String</tt> Parameter name.
+
+
+Checks whether ``parname`` is a valid string parameter name.
+
+linkfiletostream
+----------------
+::
+  function linkfiletostream
+  ( task_:: MSKtask,
+      whichstream_:: Int32,
+      filename_:: String,
+      append_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+* <tt>filename:: filename:: String</tt> The name of the file where the stream is written.
+* <tt>append:: append:: Int</tt> If this argument is 0 the output file will be overwritten, otherwise text is append to the output file.
+
+
+Directs all output from a task stream to a file.
+
+onesolutionsummary
+------------------
+::
+  function onesolutionsummary
+  ( task_:: MSKtask,
+      whichstream_:: Int32,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Prints a short summary for a specified solution.
+
+optimizeconcurrent
+------------------
+::
+  function optimizeconcurrent
+  ( task_:: MSKtask,
+      taskarray_:: Array{MSKtask,1})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>taskarray:: taskarray:: Array{MSKtask}</tt> An array of tasks.
+
+
+Solves several instances of the same problem in parallel,
+with unique parameter settings for each task. The argument
+ ``task`` contains the problem to be solved.
+ ``taskarray`` is a pointer to an array of ``num`` 
+empty tasks. The task ``task`` and the ``num`` tasks
+pointed to by ``taskarray`` are solved in parallel. That
+is :math:`\mcomp{num} + 1` threads are started with one optimizer
+in each. Each of the tasks can be initialized with
+different parameters, e.g different selection of solver.
+
+All the concurrently running tasks are stopped when the optimizer
+successfully terminates for one of the tasks. After the function
+returns ``task`` contains the solution found by the task that
+finished first.
+
+After ``task.optimizeconcurrent2`` returns ``task`` holds the
+optimal solution of the task which
+finished first. If all the concurrent optimizations finished without providing an optimal solution
+the error code from the solution of the task ``task`` is returned.
+
+In summary a call to ``task.optimizeconcurrent2`` does the
+following:
+
+# All data except task parameters ( ``iparam`` , ``dparam`` and ``sparam`` ) in ``task`` is copied to each of the
+  tasks in ``taskarray`` . In particular this
+  means that any solution in ``task`` is copied
+  to the other tasks. Call-back functions are not copied.
+# The tasks ``task`` and the ``num`` tasks in
+   ``taskarray`` are started in parallel.
+# When a task finishes providing an optimal solution (or a certificate of infeasibility) its
+  solution is copied to ``task`` and all other
+  tasks are stopped.
+
+
+Observe the concurrent optimizer is not deterministic.
+
+For an explained code example see Section\refch-concurrentopt-sec-flex.
+
+optimizersummary
+----------------
+::
+  function optimizersummary
+  ( task_:: MSKtask,
+      whichstream_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+
+
+Prints a short summary with optimizer statistics for last optimization.
+
+optimize
+--------
+::
+  function optimize(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Calls the optimizer. Depending on the problem type and the selected
+optimizer this will call one of the optimizers in MOSEK . By default
+the interior point optimizer will be selected for continuous problems.
+The optimizer may be selected manually by setting the parameter ``iparam.optimizer`` .
+
+
+
+primalrepair
+------------
+::
+  function primalrepair
+  ( task_:: MSKtask,
+      wlc_:: Array{Float64},
+      wuc_:: Array{Float64},
+      wlx_:: Array{Float64},
+      wux_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>wlc:: wlc:: Array{Float64}</tt> Weights associated with relaxing lower bounds on the constraints.
+* <tt>wuc:: wuc:: Array{Float64}</tt> Weights associated with relaxing the upper bound on the constraints.
+* <tt>wlx:: wlx:: Array{Float64}</tt> Weights associated with relaxing the lower bounds of the variables.
+* <tt>wux:: wux:: Array{Float64}</tt> Weights associated with relaxing the upper bounds of variables.
+
+
+The function repairs a primal infeasible optimization problem by adjusting the bounds on the constraints and variables where the adjustment
+is computed as the minimal weighted sum relaxation to the bounds on the constraints and variables. Observe the function only repairs the problem but does not
+compute an optimal solution to the repaired problem. If an optimal solution is required the problem should be optimized after the repair.
+
+The function is applicable to linear and conic problems possibly having integer constrained variables.
+
+Observe that when computing the minimal weighted relaxation then the termination tolerance specified by the parameters of the task is employed. For instance
+the parameter ``iparam.mio_mode`` can be used make MOSEK ignore the integer constraints during the repair which usually leads to a much faster repair.
+However, the drawback is of course that the repaired problem may not have an integer feasible solution.
+
+Note the function modifies the bounds on the constraints and variables. If this is not a desired feature, then
+apply the function to a cloned task.
+
+primalsensitivity
+-----------------
+::
+  function primalsensitivity
+  ( task_:: MSKtask,
+      subi_:: Array{Int},
+      marki_:: Array{Int32},
+      subj_:: Array{Int},
+      markj_:: Array{Int32})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subi:: subi:: Array{Int}</tt> Indexes of bounds on constraints to analyze.
+* <tt>marki:: marki:: Array{Int32}</tt> Mark which constraint bounds to analyze.
+* <tt>subj:: subj:: Array{Int}</tt> Indexes of bounds on variables to analyze.
+* <tt>markj:: markj:: Array{Int32}</tt> Mark which variable bounds to analyze.
+
+
+Calculates sensitivity information for bounds on
+variables and constraints.
+
+
+
+The constraints for which sensitivity analysis is performed are given by the data structures:
+
+#  ``subi`` Index of constraint to analyze.
+#  ``marki`` Indicate for which bound of constraint ``subi[i]`` sensitivity analysis is performed.
+  If ``marki[i] = ``mark.up`` `` the upper bound of constraint ``subi[i]`` is analyzed,
+  and if ``marki[i] = ``mark.lo`` `` the lower bound is analyzed.
+  If ``subi[i]`` is an equality constraint, either
+   `` ``mark.lo`` `` or
+   `` ``mark.up`` `` 
+  can be used to select the constraint for sensitivity analysis.
+
+
+Consider the problem:
+
+
+..math::
+    
+    \begin{array}{lccl}
+    \mbox{minimize}   & x_1 + x_2 &  &\\
+    \mbox{subject to} -1 \leq & x_1 - x_2                  & \leq & 1, \\
+    & x_1                       & = & 0, \\
+    & x_1 \geq 0,x_2 \geq 0  & &
+    \end{array}
+    
+
+
+Suppose that
+*  ``numi = 1;`` 
+*  ``subi = [0];`` 
+*  ``marki = [ ``mark.up`` ]`` 
+
+
+then
+
+ ``leftpricei[0]`` , ``rightpricei[0]`` , ``leftrangei[0]`` and ``rightrangei[0]`` 
+will contain the sensitivity information for the
+upper bound on constraint :math:`0` given by the expression:
+
+..math::
+    
+    x_1 - x_2 \leq  1
+    
+
+
+Similarly, the variables for which to perform sensitivity analysis are given by the structures:
+#  ``subj`` Index of variables to analyze.
+#  ``markj`` Indicate for which bound of variable ``subi[j]`` sensitivity analysis is performed.
+  If ``markj[j] = ``mark.up`` `` the upper bound of constraint ``subi[j]`` is analyzed,
+  and if ``markj[j] = ``mark.lo`` `` the lower bound is analyzed.
+  If ``subi[j]`` is an equality constraint, either
+   `` ``mark.lo`` `` or
+   `` ``mark.up`` `` 
+  can be used to select the constraint for sensitivity analysis.
+
+
+
+
+The type of sensitivity analysis to be performed
+(basis or optimal partition) is controlled by the
+parameter ``iparam.sensitivity_type`` .
+
+printdata
+---------
+::
+  function printdata
+  ( task_:: MSKtask,
+      whichstream_:: Int32,
+      firsti_:: Int,
+      lasti_:: Int,
+      firstj_:: Int,
+      lastj_:: Int,
+      firstk_:: Int,
+      lastk_:: Int,
+      c_:: Int,
+      qo_:: Int,
+      a_:: Int,
+      qc_:: Int,
+      bc_:: Int,
+      bx_:: Int,
+      vartype_:: Int,
+      cones_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+* <tt>firsti:: firsti:: Int</tt> Index of first constraint for which data should be printed.
+* <tt>lasti:: lasti:: Int</tt> Index of last constraint plus 1 for which data should be printed.
+* <tt>firstj:: firstj:: Int</tt> Index of first variable for which data should be printed.
+* <tt>lastj:: lastj:: Int</tt> Index of last variable plus 1 for which data should be printed.
+* <tt>firstk:: firstk:: Int</tt> Index of first cone for which data should be printed.
+* <tt>lastk:: lastk:: Int</tt> Index of last cone plus 1 for which data should be printed.
+* <tt>c:: c:: Int</tt> If non-zero the linear objective terms are printed.
+* <tt>qo:: qo:: Int</tt> If non-zero the quadratic objective terms are printed.
+* <tt>a:: a:: Int</tt> If non-zero the linear constraint matrix is printed.
+* <tt>qc:: qc:: Int</tt> If non-zero q'th     quadratic constraint terms are printed for the relevant constraints.
+* <tt>bc:: bc:: Int</tt> If non-zero the constraints bounds are printed.
+* <tt>bx:: bx:: Int</tt> If non-zero the variable bounds are printed.
+* <tt>vartype:: vartype:: Int</tt> If non-zero the variable types are printed.
+* <tt>cones:: cones:: Int</tt> If non-zero the  conic data is printed.
+
+
+Prints a part of the problem data to a stream. This function
+is normally used for debugging purposes only, e.g. to verify
+that the correct data has been inputted.
+
+printparam
+----------
+::
+  function printparam(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Prints the current parameter settings to the message stream.
+
+putacol
+-------
+::
+  function putacol
+  ( task_:: MSKtask,
+      j_:: Int,
+      subj_:: Array{Int},
+      valj_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Column index.
+* <tt>subj:: subj:: Array{Int}</tt> Row indexes of non-zero values in column.
+* <tt>valj:: valj:: Array{Float64}</tt> New non-zero values of column.
+
+
+Replaces all entries in column :math:`j` of :math:`A` .
+Assuming that there are no duplicate subscripts in ``subj`` , assignment is performed as follows:
+
+..math::
+    A_{\mcomp{subj}[k],\mcomp{j}} = \mcomp{valj}[k], \quad k=0,\ldots,\mcomp{nzj}-1
+
+All  other entries in column :math:`j` are set to zero.
+
+putacollist
+-----------
+::
+  function putacollist
+  ( task_:: MSKtask,
+      sub_:: Array{Int},
+      ptrb_:: Array{Int64},
+      ptre_:: Array{Int64},
+      asub_:: Array{Int},
+      aval_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>sub:: sub:: Array{Int}</tt> Indexes of columns that should be replaced.
+* <tt>ptrb:: ptrb:: Array{Int64}</tt> Array of pointers to the first element in the columns.
+* <tt>ptre:: ptre:: Array{Int64}</tt> Array of pointers to the last element plus one in the columns.
+* <tt>asub:: asub:: Array{Int}</tt> Variable indexes.
+* <tt>aval:: aval:: Array{Float64}</tt> Coefficient values.
+
+
+Replaces all elements in a set of columns of :math:`A` . The elements are replaced as follows
+
+..math::
+    
+    \begin{array}{rl}
+    \mcomp{for} & i=\mskidxbeg,\ldots,\mskidxend{num} \\
+    & a_{\mcomp{asub}[k],\mcomp{sub}[i]} = \mcomp{aval}[k],\quad k=\mcomp{aptrb}[i],\ldots,\mcomp{aptre}[i]-1.
+    \end{array}
+    
+
+
+putacolslice
+------------
+::
+  function putacolslice
+  ( task_:: MSKtask,
+      first_:: Int,
+      last_:: Int,
+      ptrb_:: Array{Int64},
+      ptre_:: Array{Int64},
+      asub_:: Array{Int},
+      aval_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>first:: first:: Int</tt> First column in the slice.
+* <tt>last:: last:: Int</tt> Last column plus one in the slice.
+* <tt>ptrb:: ptrb:: Array{Int64}</tt> Array of pointers to the first element in the columns.
+* <tt>ptre:: ptre:: Array{Int64}</tt> Array of pointers to the last element plus one in the columns.
+* <tt>asub:: asub:: Array{Int}</tt> Variable indexes.
+* <tt>aval:: aval:: Array{Float64}</tt> Coefficient values.
+
+
+Replaces all elements in a set of columns of :math:`A` .
+
+putaij
+------
+::
+  function putaij
+  ( task_:: MSKtask,
+      i_:: Int,
+      j_:: Int,
+      aij_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index of the constraint in which the change should occur.
+* <tt>j:: j:: Int</tt> Index of the variable in which the change should occur.
+* <tt>aij:: aij:: Float64</tt> New coefficient.
+
+
+Changes a coefficient in :math:`A` using the method
+
+..math::
+    
+    a_{\mcomp{i}\mcomp{j}} = \mcomp{aij}.
+    
+
+
+putaijlist
+----------
+::
+  function putaijlist
+  ( task_:: MSKtask,
+      subi_:: Array{Int},
+      subj_:: Array{Int},
+      valij_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subi:: subi:: Array{Int}</tt> Constraint indexes in which the change should occur.
+* <tt>subj:: subj:: Array{Int}</tt> Variable indexes in which the change should occur.
+* <tt>valij:: valij:: Array{Float64}</tt> New coefficient values.
+
+
+Changes one or more coefficients in :math:`A` using the method
+
+..math::
+    
+    a_{\mcomp{subi[k]},\mcomp{subj[k]}} = \mcomp{valij[k]}, \quad k=0,\ldots,\mcomp{num}-1.
+    
+
+If the same :math:`a_{i,j}` entry appears multiple times only the last one will be used.
+
+putaijlist64
+------------
+::
+  function putaijlist64
+  ( task_:: MSKtask,
+      subi_:: Array{Int},
+      subj_:: Array{Int},
+      valij_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subi:: subi:: Array{Int}</tt> Constraint indexes in which the change should occur.
+* <tt>subj:: subj:: Array{Int}</tt> Variable indexes in which the change should occur.
+* <tt>valij:: valij:: Array{Float64}</tt> New coefficient values.
+
+
+Changes one or more coefficients in :math:`A` using the method
+
+..math::
+    
+    a_{\mcomp{subi[k]},\mcomp{subj[k]}} = \mcomp{valij[k]}, \quad k=0,\ldots,\mcomp{num}-1.
+    
+
+If the same :math:`a_{i,j}` entry appears multiple times only the last one will be used.
+
+putarow
+-------
+::
+  function putarow
+  ( task_:: MSKtask,
+      i_:: Int,
+      subi_:: Array{Int},
+      vali_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> row index.
+* <tt>subi:: subi:: Array{Int}</tt> Row indexes of non-zero values in row.
+* <tt>vali:: vali:: Array{Float64}</tt> New non-zero values of row.
+
+
+Replaces all entries in row :math:`i` of :math:`A` .
+Assuming that there are no duplicate subscripts in ``subi`` , assignment is performed as follows:
+
+..math::
+    A_{\mcomp{i},\mcomp{subi}[k]} = \mcomp{vali}[k], \quad k=0,\ldots,\mcomp{nzi}-1
+
+All  other entries in row :math:`i` are set to zero.
+
+putarowlist
+-----------
+::
+  function putarowlist
+  ( task_:: MSKtask,
+      sub_:: Array{Int},
+      ptrb_:: Array{Int64},
+      ptre_:: Array{Int64},
+      asub_:: Array{Int},
+      aval_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>sub:: sub:: Array{Int}</tt> Indexes of rows or columns that should be replaced.
+* <tt>ptrb:: ptrb:: Array{Int64}</tt> Array of pointers to the first element in the rows or columns.
+* <tt>ptre:: ptre:: Array{Int64}</tt> Array of pointers to the last element plus one in the rows or columns.
+* <tt>asub:: asub:: Array{Int}</tt> Variable indexes.
+* <tt>aval:: aval:: Array{Float64}</tt> Coefficient values.
+
+
+Replaces all elements in a set of rows of :math:`A` .  The elements are replaced as follows
+
+..math::
+    
+    \begin{array}{rl}
+    \mcomp{for} & i=\mcomp{first},\ldots,\mcomp{last}-1 \\
+    & a_{\mcomp{\mcomp{sub}[i],asub}[k]} = \mcomp{aval}[k],\quad k=\mcomp{aptrb}[i],\ldots,\mcomp{aptre}[i]-1.
+    \end{array}
+    
+
+
+putarowslice
+------------
+::
+  function putarowslice
+  ( task_:: MSKtask,
+      first_:: Int,
+      last_:: Int,
+      ptrb_:: Array{Int64},
+      ptre_:: Array{Int64},
+      asub_:: Array{Int},
+      aval_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>first:: first:: Int</tt> First row in the slice.
+* <tt>last:: last:: Int</tt> Last row plus one in the slice.
+* <tt>ptrb:: ptrb:: Array{Int64}</tt> Array of pointers to the first element in the rows.
+* <tt>ptre:: ptre:: Array{Int64}</tt> Array of pointers to the last element plus one in the rows.
+* <tt>asub:: asub:: Array{Int}</tt> Variable indexes.
+* <tt>aval:: aval:: Array{Float64}</tt> Coefficient values.
+
+
+Replaces all elements in a set of rows of :math:`A` . The elements is replaced as follows
+
+..math::
+    
+    \begin{array}{rl}
+    \mcomp{for} & i=\mcomp{first},\ldots,\mcomp{last}-1 \\
+    & a_{\mcomp{sub}[i],\mcomp{asub}[k]} = \mcomp{aval}[k],\quad k=\mcomp{aptrb}[i],\ldots,\mcomp{aptre}[i]-1.
+    \end{array}
+    
+
+
+putbarablocktriplet
+-------------------
+::
+  function putbarablocktriplet
+  ( task_:: MSKtask,
+      num_:: Int64,
+      subi_:: Array{Int},
+      subj_:: Array{Int},
+      subk_:: Array{Int},
+      subl_:: Array{Int},
+      valijkl_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>num:: num:: Int64</tt> Number of elements in the block triplet form.
+* <tt>subi:: subi:: Array{Int}</tt> Constraint index.
+* <tt>subj:: subj:: Array{Int}</tt> Symmetric matrix variable index.
+* <tt>subk:: subk:: Array{Int}</tt> Block row index.
+* <tt>subl:: subl:: Array{Int}</tt> Block column index.
+* <tt>valijkl:: valijkl:: Array{Float64}</tt> The numerical value associated with the block triplet.
+
+
+Inputs the :math:`\bar{A}` in block triplet form.
+
+putbaraij
+---------
+::
+  function putbaraij
+  ( task_:: MSKtask,
+      i_:: Int,
+      j_:: Int,
+      sub_:: Array{Int64},
+      weights_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Row index of barA.
+* <tt>j:: j:: Int</tt> Column index of barA.
+* <tt>sub:: sub:: Array{Int64}</tt> See argument weights for an explanation.
+* <tt>weights:: weights:: Array{Float64}</tt> Weights in the weighted sum.
+
+
+This function puts one element associated with :math:`\bar{X}_j` in the :math:`\bar{A}` matrix.
+
+Each element in the :math:`\bar{A}` matrix is a weighted sum of
+symmetric matrixes, i.e. :math:`\bar{A}_{ij}` is a symmetric matrix
+with dimensions as :math:`\bar{X}_j` . By default all elements in
+ :math:`\bar{A}` are 0, so only non-zero elements need be added.
+
+Setting the same elements again will overwrite the earlier
+entry.
+
+The symmetric matrixes themselves are defined separately
+using the function ``task.appendsparsesymmat`` .
+
+putbarcblocktriplet
+-------------------
+::
+  function putbarcblocktriplet
+  ( task_:: MSKtask,
+      num_:: Int64,
+      subj_:: Array{Int},
+      subk_:: Array{Int},
+      subl_:: Array{Int},
+      valjkl_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>num:: num:: Int64</tt> Number of elements in the block triplet form.
+* <tt>subj:: subj:: Array{Int}</tt> Symmetric matrix variable index.
+* <tt>subk:: subk:: Array{Int}</tt> Block row index.
+* <tt>subl:: subl:: Array{Int}</tt> Block column index.
+* <tt>valjkl:: valjkl:: Array{Float64}</tt> The numerical value associated with the block triplet.
+
+
+Inputs the :math:`\bar{C}` in block triplet form.
+
+putbarcj
+--------
+::
+  function putbarcj
+  ( task_:: MSKtask,
+      j_:: Int,
+      sub_:: Array{Int64},
+      weights_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the element in barc$ that should be changed.
+* <tt>sub:: sub:: Array{Int64}</tt> sub is list of indexes of those symmetric matrices appearing in sum.
+* <tt>weights:: weights:: Array{Float64}</tt> The weights of the terms in the weighted sum.
+
+
+This function puts one element associated with :math:`\bar{X}_j` in the :math:`\bar{c}` vector.
+
+Each element in the :math:`\bar{c}` vector is a weighted sum of
+symmetric matrixes, i.e. :math:`\bar{c}_j` is a symmetric matrix
+with dimensions as :math:`\bar{X}_j` . By default all elements in
+ :math:`\bar{c}` are 0, so only non-zero elements need be added.
+
+Setting the same elements again will overwrite the earlier
+entry.
+
+The symmetric matrixes themselves are defined separately
+using the function ``task.appendsparsesymmat`` .
+
+putbarsj
+--------
+::
+  function putbarsj
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      j_:: Int,
+      barsj_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>j:: j:: Int</tt> Index of the semidefinite variable.
+* <tt>barsj:: barsj:: Array{Float64}</tt> Value of the j'th variable of barx.
+
+
+Sets the dual solution for a semidefinite variable.
+
+putbarvarname
+-------------
+::
+  function putbarvarname
+  ( task_:: MSKtask,
+      j_:: Int,
+      name_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable.
+* <tt>name:: name:: String</tt> The variable name.
+
+
+Puts the name of a semidefinite variable.
+
+putbarxj
+--------
+::
+  function putbarxj
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      j_:: Int,
+      barxj_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>j:: j:: Int</tt> Index of the semidefinite variable.
+* <tt>barxj:: barxj:: Array{Float64}</tt> Value of the j'th variable of barx.
+
+
+Sets the primal solution for a semidefinite variable.
+
+putbound
+--------
+::
+  function putbound
+  ( task_:: MSKtask,
+      accmode_:: Int32,
+      i_:: Int,
+      bk_:: Int32,
+      bl_:: Float64,
+      bu_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>accmode:: accmode:: Int32</tt> Defines whether the bound for a constraint or a variable is changed.
+* <tt>i:: i:: Int</tt> Index of the constraint or variable.
+* <tt>bk:: bk:: Int32</tt> New bound key.
+* <tt>bl:: bl:: Float64</tt> New lower bound.
+* <tt>bu:: bu:: Float64</tt> New upper bound.
+
+
+Changes the bounds for either one constraint or
+one variable.
+
+If the a bound value specified is
+numerically larger than
+ ``dparam.data_tol_bound_inf`` it is
+considered infinite and the bound key is changed
+accordingly. If a bound value is numerically
+larger than
+ ``dparam.data_tol_bound_wrn`` , a
+warning will be displayed, but the bound is
+inputted as specified.
+
+putboundlist
+------------
+::
+  function putboundlist
+  ( task_:: MSKtask,
+      accmode_:: Int32,
+      sub_:: Array{Int},
+      bk_:: Array{Int32},
+      bl_:: Array{Float64},
+      bu_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>accmode:: accmode:: Int32</tt> Defines whether to access bounds on variables or constraints.
+* <tt>sub:: sub:: Array{Int}</tt> Subscripts of the bounds that should be changed.
+* <tt>bk:: bk:: Array{Int32}</tt> Bound keys for variables or constraints.
+* <tt>bl:: bl:: Array{Float64}</tt> Bound keys for variables or constraints.
+* <tt>bu:: bu:: Array{Float64}</tt> Constraint or variable upper bounds.
+
+
+Changes the bounds for either some constraints or variables.
+If multiple bound changes are specified for
+a constraint or a variable, only the last change takes effect.
+
+putboundslice
+-------------
+::
+  function putboundslice
+  ( task_:: MSKtask,
+      con_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      bk_:: Array{Int32},
+      bl_:: Array{Float64},
+      bu_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>con:: con:: Int32</tt> Determines whether variables or constraints are modified.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>bk:: bk:: Array{Int32}</tt> Bound keys.
+* <tt>bl:: bl:: Array{Float64}</tt> Values for lower bounds.
+* <tt>bu:: bu:: Array{Float64}</tt> Values for upper bounds.
+
+
+Changes the bounds for a sequence of variables or constraints.
+
+putcfix
+-------
+::
+  function putcfix
+  ( task_:: MSKtask,
+      cfix_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>cfix:: cfix:: Float64</tt> Fixed term in the objective.
+
+
+Replaces the fixed term in the objective by a new one.
+
+putcj
+-----
+::
+  function putcj
+  ( task_:: MSKtask,
+      j_:: Int,
+      cj_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable whose objective coefficient should be changed.
+* <tt>cj:: cj:: Float64</tt> New coefficient value.
+
+
+Modifies one coefficient in the linear objective vector :math:`c` , i.e.
+
+..math::
+    
+    c_{\mcomp{j}} = \mcomp{cj}.
+    
+
+
+putclist
+--------
+::
+  function putclist
+  ( task_:: MSKtask,
+      subj_:: Array{Int},
+      val_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subj:: subj:: Array{Int}</tt> Index of variables for which objective coefficients should be changed.
+* <tt>val:: val:: Array{Float64}</tt> New numerical values for the objective coefficients that should be modified.
+
+
+Modifies elements in the linear term :math:`c` in the
+objective using the principle
+
+..math::
+    
+    c_{\mcomp{subj[t]}} = \mcomp{val[t]}, \quad t=0,\ldots,\mcomp{num}-1.
+    
+
+If a variable index is specified multiple times in ``subj`` only the last entry is used.
+
+putconbound
+-----------
+::
+  function putconbound
+  ( task_:: MSKtask,
+      i_:: Int,
+      bk_:: Int32,
+      bl_:: Float64,
+      bu_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index of the constraint.
+* <tt>bk:: bk:: Int32</tt> New bound key.
+* <tt>bl:: bl:: Float64</tt> New lower bound.
+* <tt>bu:: bu:: Float64</tt> New upper bound.
+
+
+Changes the bounds for one constraint.
+
+If the a bound value specified is
+numerically larger than
+ ``dparam.data_tol_bound_inf`` it is
+considered infinite and the bound key is changed
+accordingly. If a bound value is numerically
+larger than
+ ``dparam.data_tol_bound_wrn`` , a
+warning will be displayed, but the bound is
+inputted as specified.
+
+putconboundlist
+---------------
+::
+  function putconboundlist
+  ( task_:: MSKtask,
+      sub_:: Array{Int},
+      bkc_:: Array{Int32},
+      blc_:: Array{Float64},
+      buc_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>sub:: sub:: Array{Int}</tt> List constraints indexes.
+* <tt>bkc:: bkc:: Array{Int32}</tt> New bound keys.
+* <tt>blc:: blc:: Array{Float64}</tt> New lower bound values.
+* <tt>buc:: buc:: Array{Float64}</tt> New upper bounds values.
+
+
+Changes the bounds for a list of constraints.   If multiple bound changes are specified for a constraint, then only the last change takes effect.
+
+putconboundslice
+----------------
+::
+  function putconboundslice
+  ( task_:: MSKtask,
+      first_:: Int,
+      last_:: Int,
+      bk_:: Array{Int32},
+      bl_:: Array{Float64},
+      bu_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>first:: first:: Int</tt> Index of the first constraint in the slice.
+* <tt>last:: last:: Int</tt> Index of the last constraint in the slice plus 1.
+* <tt>bk:: bk:: Array{Int32}</tt> New bound keys.
+* <tt>bl:: bl:: Array{Float64}</tt> New lower bounds.
+* <tt>bu:: bu:: Array{Float64}</tt> New upper bounds.
+
+
+Changes the bounds for a slice of the constraints.
+
+putcone
+-------
+::
+  function putcone
+  ( task_:: MSKtask,
+      k_:: Int,
+      conetype_:: Int32,
+      conepar_:: Float64,
+      submem_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>k:: k:: Int</tt> Index of the cone.
+* <tt>conetype:: conetype:: Int32</tt> Specifies the type of the cone.
+* <tt>conepar:: conepar:: Float64</tt> This argument is currently not used. Can be set to 0.0.
+* <tt>submem:: submem:: Array{Int}</tt> Variable subscripts of the members in the cone.
+
+
+Replaces a conic constraint.
+
+putconename
+-----------
+::
+  function putconename
+  ( task_:: MSKtask,
+      j_:: Int,
+      name_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable.
+* <tt>name:: name:: String</tt> The variable name.
+
+
+Puts the name of a cone.
+
+putconname
+----------
+::
+  function putconname
+  ( task_:: MSKtask,
+      i_:: Int,
+      name_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index of the variable.
+* <tt>name:: name:: String</tt> The variable name.
+
+
+Puts the name of a constraint.
+
+putcslice
+---------
+::
+  function putcslice
+  ( task_:: MSKtask,
+      first_:: Int,
+      last_:: Int,
+      slice_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>first:: first:: Int</tt> First element in the slice of c.
+* <tt>last:: last:: Int</tt> Last element plus 1 of the slice in c to be changed.
+* <tt>slice:: slice:: Array{Float64}</tt> New numerical values for the objective coefficients that should be modified.
+
+
+Modifies a slice in the linear term :math:`c` in the objective using the principle
+
+..math::
+    
+    c_{\mcomp{j}} = \mcomp{slice[j-first]}, \quad j=first,..,\mskidxend{last}
+    
+
+
+putdouparam
+-----------
+::
+  function putdouparam
+  ( task_:: MSKtask,
+      param_:: Int32,
+      parvalue_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>param:: param:: Int32</tt> Which parameter.
+* <tt>parvalue:: parvalue:: Float64</tt> Parameter value.
+
+
+Sets the value of a double parameter.
+
+putintparam
+-----------
+::
+  function putintparam
+  ( task_:: MSKtask,
+      param_:: Int32,
+      parvalue_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>param:: param:: Int32</tt> Which parameter.
+* <tt>parvalue:: parvalue:: Int</tt> Parameter value.
+
+
+Sets the value of an integer parameter.
+
+
+
+putmaxnumanz
+------------
+::
+  function putmaxnumanz
+  ( task_:: MSKtask,
+      maxnumanz_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>maxnumanz:: maxnumanz:: Int64</tt> New size of the storage reserved for storing the linear coefficient matrix.
+
+
+ MOSEK stores only the non-zero elements in :math:`A` .
+Therefore, MOSEK cannot predict how much storage is
+required to store :math:`A` . Using this function it is possible
+to specify the number of non-zeros to preallocate for
+storing :math:`A` .
+
+If the number of non-zeros in the problem is known, it is a
+good idea to set ``maxnumanz`` slightly larger than this
+number, otherwise a rough estimate can be used. In general,
+if :math:`A` is inputted in many small chunks, setting this
+value may speed up the data input phase.
+
+It is not mandatory to call this function, since MOSEK 
+will reallocate internal structures whenever it is
+necessary.
+
+putmaxnumbarvar
+---------------
+::
+  function putmaxnumbarvar
+  ( task_:: MSKtask,
+      maxnumbarvar_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>maxnumbarvar:: maxnumbarvar:: Int</tt> The maximum number of semidefinite variables.
+
+
+Sets the number of preallocated symmetric matrix variables in the
+optimization task. When this number of variables is reached
+ MOSEK will automatically allocate more space for
+variables.
+
+It is not mandatory to call this function, since its only
+function is to give a hint of the amount of data to
+preallocate for efficiency reasons.
+
+
+Please note that
+ ``maxnumbarvar`` must be larger than the current number of
+variables in the task.
+
+putmaxnumcon
+------------
+::
+  function putmaxnumcon
+  ( task_:: MSKtask,
+      maxnumcon_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>maxnumcon:: maxnumcon:: Int</tt> Number of preallocated constraints in the optimization task.
+
+
+Sets the number of preallocated constraints in the
+optimization task. When this number of constraints is
+reached MOSEK will automatically allocate more space for
+constraints.
+
+It is never mandatory to call this function, since MOSEK 
+will reallocate any internal structures whenever it is
+required.
+
+Please note that ``maxnumcon`` must be larger than the
+current number of constraints in the task.
+
+putmaxnumcone
+-------------
+::
+  function putmaxnumcone
+  ( task_:: MSKtask,
+      maxnumcone_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>maxnumcone:: maxnumcone:: Int</tt> Number of preallocated conic constraints in the optimization task.
+
+
+Sets the number of preallocated conic constraints in the
+optimization task. When this number of conic constraints
+is reached MOSEK will automatically allocate
+more space for conic constraints.
+
+It is never mandatory to call this function, since MOSEK 
+will reallocate any internal structures whenever it is
+required.
+
+Please note that
+ ``maxnumcon`` must be larger than the current
+number of constraints in the task.
+
+putmaxnumqnz
+------------
+::
+  function putmaxnumqnz
+  ( task_:: MSKtask,
+      maxnumqnz_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>maxnumqnz:: maxnumqnz:: Int64</tt> Number of non-zero elements preallocated in quadratic coefficient matrices.
+
+
+ MOSEK stores only the non-zero elements in :math:`Q` . Therefore, MOSEK 
+cannot predict how much storage is required to store :math:`Q` . Using this function
+it is possible to specify the number non-zeros to preallocate for storing
+ :math:`Q` (both objective and constraints).
+
+It may be advantageous to reserve more non-zeros for :math:`Q` than
+actually needed since it may improve the internal efficiency of MOSEK ,
+however, it is never worthwhile to specify more than
+the double of the anticipated number of non-zeros in :math:`Q` .
+
+It is never mandatory to call this function, since its
+only function is to give a hint of the amount of
+data to preallocate for efficiency reasons.
+
+putmaxnumvar
+------------
+::
+  function putmaxnumvar
+  ( task_:: MSKtask,
+      maxnumvar_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>maxnumvar:: maxnumvar:: Int</tt> Number of preallocated variables in the optimization task.
+
+
+Sets the number of preallocated variables in the
+optimization task. When this number of variables is reached
+ MOSEK will automatically allocate more space for
+variables.
+
+It is never mandatory to call this function, since its only
+function is to give a hint of the amount of data to
+preallocate for efficiency reasons.
+
+
+Please note that
+ ``maxnumvar`` must be larger than the current number of
+variables in the task.
+
+putnadouparam
+-------------
+::
+  function putnadouparam
+  ( task_:: MSKtask,
+      paramname_:: String,
+      parvalue_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>paramname:: paramname:: String</tt> Name of a parameter.
+* <tt>parvalue:: parvalue:: Float64</tt> Parameter value.
+
+
+Sets the value of a named double parameter.
+
+putnaintparam
+-------------
+::
+  function putnaintparam
+  ( task_:: MSKtask,
+      paramname_:: String,
+      parvalue_:: Int)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>paramname:: paramname:: String</tt> Name of a parameter.
+* <tt>parvalue:: parvalue:: Int</tt> Parameter value.
+
+
+Sets the value of a named integer parameter.
+
+putnastrparam
+-------------
+::
+  function putnastrparam
+  ( task_:: MSKtask,
+      paramname_:: String,
+      parvalue_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>paramname:: paramname:: String</tt> Name of a parameter.
+* <tt>parvalue:: parvalue:: String</tt> Parameter value.
+
+
+Sets the value of a named string parameter.
+
+putobjname
+----------
+::
+  function putobjname
+  ( task_:: MSKtask,
+      objname_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>objname:: objname:: String</tt> Name of the objective.
+
+
+Assigns the name given by ``objname`` to the objective function.
+
+putobjsense
+-----------
+::
+  function putobjsense
+  ( task_:: MSKtask,
+      sense_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>sense:: sense:: Int32</tt> The objective sense of the task
+
+
+Sets the objective sense of the task.
+
+putparam
+--------
+::
+  function putparam
+  ( task_:: MSKtask,
+      parname_:: String,
+      parvalue_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>parname:: parname:: String</tt> Parameter name.
+* <tt>parvalue:: parvalue:: String</tt> Parameter value.
+
+
+Checks if a ``parname`` is valid parameter name. If it is,
+the parameter is assigned the value specified
+by ``parvalue`` .
+
+putqcon
+-------
+::
+  function putqcon
+  ( task_:: MSKtask,
+      qcsubk_:: Array{Int},
+      qcsubi_:: Array{Int},
+      qcsubj_:: Array{Int},
+      qcval_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>qcsubk:: qcsubk:: Array{Int}</tt> Constraint subscripts for quadratic coefficients.
+* <tt>qcsubi:: qcsubi:: Array{Int}</tt> Row subscripts for quadratic constraint matrix.
+* <tt>qcsubj:: qcsubj:: Array{Int}</tt> Column subscripts for quadratic constraint matrix.
+* <tt>qcval:: qcval:: Array{Float64}</tt> Quadratic constraint coefficient values.
+
+
+Replaces all quadratic entries in the constraints. Consider constraints on the form:
+
+
+..math::
+    
+    l_k^c \leq  \frac{1}{2} \sum_{i=0}^{\mskidxend{numvar}} \sum_{j=0}^{\mskidxend{numvar}} q_{ij}^k x_i x_j + \sum_{j=0}^{\mskidxend{numvar}} a_{kj} x_j \leq u_k^c, ~  k=0,\ldots,m-1.
+    
+
+
+The function assigns values to :math:`q` such that:
+
+
+..math::
+    
+    q_{\mcomp{qcsubi[t]},\mcomp{qcsubj[t]}}^{\mcomp{qcsubk[t]}} = \mcomp{qcval[t]},~t=0,\ldots,\mcomp{numqcnz}-1.
+    
+
+
+and
+
+
+..math::
+    
+    q_{\mcomp{\mcomp{qcsubj[t]},qcsubi[t]}}^{\mcomp{qcsubk[t]}} = \mcomp{qcval[t]},~t=0,\ldots,\mcomp{numqcnz}-1.
+    
+
+
+Values not assigned are set to zero.
+
+Please note that duplicate entries are added together.
+
+putqconk
+--------
+::
+  function putqconk
+  ( task_:: MSKtask,
+      k_:: Int,
+      qcsubi_:: Array{Int},
+      qcsubj_:: Array{Int},
+      qcval_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>k:: k:: Int</tt> The constraint in which the new quadratic elements are inserted.
+* <tt>qcsubi:: qcsubi:: Array{Int}</tt> Row subscripts for quadratic constraint matrix.
+* <tt>qcsubj:: qcsubj:: Array{Int}</tt> Column subscripts for quadratic constraint matrix.
+* <tt>qcval:: qcval:: Array{Float64}</tt> Quadratic constraint coefficient values.
+
+
+Replaces all the quadratic entries in one constraint :math:`k` of the form:
+
+..math::
+    
+    l_k^c \leq  \frac{1}{2} \sum_{i=\mskidxbeg}^{\mskidxend{numvar}} \sum_{j=\mskidxbeg}^{\mskidxend{numvar}} q_{ij}^k x_i x_j + \sum_{j=\mskidxbeg}^{\mskidxend{numvar}} a_{kj} x_j \leq u_k^c.
+    
+
+
+It is assumed that :math:`Q^k` is symmetric, i.e. :math:`q^k_{ij} = q^k_{ji}` , and therefore, only the values of :math:`q^k_{ij}` for which :math:`i \geq j` should be inputted to MOSEK .
+To be precise, MOSEK uses the following procedure
+
+
+..math::
+    
+    \begin{array}{ll}
+    1. & Q^{k}  = 0\\
+    2. & \mbox{for } t=\mskidxbeg \mbox{ to }\mskidxend{numqonz} \\
+    3. & \qquad q_{\mcomp{qcsubi[t]},\mcomp{qcsubj[t]}}^{k} = q_{\mcomp{qcsubi[t]},\mcomp{qcsubj[t]}}^{k} + \mcomp{qcval[t]} \\
+    3. & \qquad q_{\mcomp{qcsubj[t]},\mcomp{qcsubi[t]}}^{k} = q_{\mcomp{qcsubj[t]},\mcomp{qcsubi[t]}}^{k} + \mcomp{qcval[t]} \\
+    \end{array}
+    
+
+
+
+Please note that:
+
+* For large problems it is essential for the efficiency that the function ``task.putmaxnumqnz`` is employed to specify an appropriate ``maxnumqnz`` .
+* Only the lower triangular part should be specified because :math:`Q^k` is symmetric. Specifying values for :math:`q^k_{ij}` where :math:`i < j` will result in an error.
+* Only non-zero elements should be specified.
+* The order in which the non-zero elements are specified is insignificant.
+* Duplicate elements are added together. Hence, it is recommended not to specify the same element
+  multiple times in ``qosubi`` , ``qosubj`` , and ``qoval`` .
+
+
+
+
+putqobj
+-------
+::
+  function putqobj
+  ( task_:: MSKtask,
+      qosubi_:: Array{Int},
+      qosubj_:: Array{Int},
+      qoval_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>qosubi:: qosubi:: Array{Int}</tt> Row subscripts for quadratic objective coefficients.
+* <tt>qosubj:: qosubj:: Array{Int}</tt> Column subscripts for quadratic objective coefficients.
+* <tt>qoval:: qoval:: Array{Float64}</tt> Quadratic objective coefficient values.
+
+
+Replaces all the quadratic terms in the objective
+
+..math::
+    
+    \frac{1}{2} \sum_{i=\mskidxbeg}^{\mskidxend{numvar}} \sum_{j=\mskidxbeg}^{\mskidxend{numvar}} q_{ij}^o x_i x_j + \sum_{j=\mskidxbeg}^{\mskidxend{numvar}} c_j x_j + c^f.
+    
+
+It is assumed that :math:`Q^o` is symmetric, i.e. :math:`q^o_{ij} = q^o_{ji}` , and therefore, only the values of :math:`q^o_{ij}` for which :math:`i \geq j` should be specified.
+To be precise, MOSEK uses the following procedure
+
+..math::
+    
+    \begin{array}{ll}
+    1. & Q^o = 0\\
+    2. & \mbox{for } t=\mskidxbeg \mbox{ to }\mskidxend{numqonz} \\
+    3. & \qquad q_{\mcomp{qosubi[t]},\mcomp{qosubj[t]}}^{o} = q_{\mcomp{qosubi[t]},\mcomp{qosubj[t]}}^{o} + \mcomp{qoval[t]} \\
+    3. & \qquad q_{\mcomp{qosubj[t]},\mcomp{qosubi[t]}}^{o} = q_{\mcomp{qosubj[t]},\mcomp{qosubi[t]}}^{o} + \mcomp{qoval[t]} \\
+    \end{array}
+    
+
+
+Please note that:
+
+* Only the lower triangular part should be specified because :math:`Q^o` is symmetric. Specifying values for :math:`q^o_{ij}` where :math:`i < j` will result in an error.
+* Only non-zero elements should be specified.
+* The order in which the non-zero elements are specified is insignificant.
+* Duplicate entries are added to together.
+
+
+
+
+putqobjij
+---------
+::
+  function putqobjij
+  ( task_:: MSKtask,
+      i_:: Int,
+      j_:: Int,
+      qoij_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Row index for the coefficient to be replaced.
+* <tt>j:: j:: Int</tt> Column index for the coefficient to be replaced.
+* <tt>qoij:: qoij:: Float64</tt> The new coefficient value.
+
+
+Replaces one coefficient in the quadratic term
+in the objective. The function performs the assignment
+
+
+..math::
+    
+    q_{\mcomp{i}\mcomp{j}}^o = \mcomp{qoij}.
+    
+
+
+Only the elements in the lower triangular part are
+accepted. Setting :math:`q_{ij}` with :math:`j>i` will cause an error.
+
+Please note that replacing all quadratic element, one at a
+time, is more computationally expensive than replacing all
+elements at once. Use ``task.putqobj`` 
+instead whenever possible.
+
+putskc
+------
+::
+  function putskc
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      skc_:: Array{Int32})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>skc:: skc:: Array{Int32}</tt> Status keys for the constraints.
+
+
+Sets the status keys for the constraints.
+
+putskcslice
+-----------
+::
+  function putskcslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      skc_:: Array{Int32})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>skc:: skc:: Array{Int32}</tt> Status keys for the constraints.
+
+
+Sets the status keys for the constraints.
+
+putskx
+------
+::
+  function putskx
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      skx_:: Array{Int32})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>skx:: skx:: Array{Int32}</tt> Status keys for the variables.
+
+
+Sets the status keys for the scalar variables.
+
+putskxslice
+-----------
+::
+  function putskxslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      skx_:: Array{Int32})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>skx:: skx:: Array{Int32}</tt> Status keys for the variables.
+
+
+Sets the status keys for the variables.
+
+putslc
+------
+::
+  function putslc
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      slc_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>slc:: slc:: Array{Float64}</tt> The slc vector.
+
+
+Sets the :math:`s_l^c` vector for a solution.
+
+putslcslice
+-----------
+::
+  function putslcslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      slc_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>slc:: slc:: Array{Float64}</tt> Dual variables corresponding to the lower bounds on the constraints.
+
+
+Sets a slice of the :math:`s_l^c` vector for a solution.
+
+putslx
+------
+::
+  function putslx
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      slx_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>slx:: slx:: Array{Float64}</tt> The slx vector.
+
+
+Sets the :math:`s_l^x` vector for a solution.
+
+putslxslice
+-----------
+::
+  function putslxslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      slx_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>slx:: slx:: Array{Float64}</tt> Dual variables corresponding to the lower bounds on the variables.
+
+
+Sets a slice of the :math:`s_l^x` vector for a solution.
+
+putsnx
+------
+::
+  function putsnx
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sux_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sux:: sux:: Array{Float64}</tt> The snx vector.
+
+
+Sets the :math:`s_n^x` vector for a solution.
+
+putsnxslice
+-----------
+::
+  function putsnxslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      snx_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>snx:: snx:: Array{Float64}</tt> Dual variables corresponding to the conic constraints on the variables.
+
+
+Sets a slice of the :math:`s_n^x` vector for a solution.
+
+putsolution
+-----------
+::
+  function putsolution
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      skc_:: Array{Int32},
+      skx_:: Array{Int32},
+      skn_:: Array{Int32},
+      xc_:: Array{Float64},
+      xx_:: Array{Float64},
+      y_:: Array{Float64},
+      slc_:: Array{Float64},
+      suc_:: Array{Float64},
+      slx_:: Array{Float64},
+      sux_:: Array{Float64},
+      snx_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>skc:: skc:: Array{Int32}</tt> Status keys for the constraints.
+* <tt>skx:: skx:: Array{Int32}</tt> Status keys for the variables.
+* <tt>skn:: skn:: Array{Int32}</tt> Status keys for the conic constraints.
+* <tt>xc:: xc:: Array{Float64}</tt> Primal constraint solution.
+* <tt>xx:: xx:: Array{Float64}</tt> Primal variable solution.
+* <tt>y:: y:: Array{Float64}</tt> Vector of dual variables corresponding to the constraints.
+* <tt>slc:: slc:: Array{Float64}</tt> Dual variables corresponding to the lower bounds on the constraints.
+* <tt>suc:: suc:: Array{Float64}</tt> Dual variables corresponding to the upper bounds on the constraints.
+* <tt>slx:: slx:: Array{Float64}</tt> Dual variables corresponding to the lower bounds on the variables.
+* <tt>sux:: sux:: Array{Float64}</tt> Dual variables corresponding to the upper bounds on the variables.
+* <tt>snx:: snx:: Array{Float64}</tt> Dual variables corresponding to the conic constraints on the variables.
+
+
+Inserts a solution into the task.
+
+putsolutioni
+------------
+::
+  function putsolutioni
+  ( task_:: MSKtask,
+      accmode_:: Int32,
+      i_:: Int,
+      whichsol_:: Int32,
+      sk_:: Int32,
+      x_:: Float64,
+      sl_:: Float64,
+      su_:: Float64,
+      sn_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>accmode:: accmode:: Int32</tt> Defines whether solution information for a constraint or for a variable is modified.
+* <tt>i:: i:: Int</tt> Index of the constraint or variable.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sk:: sk:: Int32</tt> Status key of the constraint or variable.
+* <tt>x:: x:: Float64</tt> Solution value of the primal constraint or variable.
+* <tt>sl:: sl:: Float64</tt> Solution value of the dual variable associated with the lower bound.
+* <tt>su:: su:: Float64</tt> Solution value of the dual variable associated with the upper bound.
+* <tt>sn:: sn:: Float64</tt> Solution value of the dual variable associated with the cone constraint.
+
+
+Sets the primal and dual solution information for a single
+constraint or variable.
+
+putsolutionyi
+-------------
+::
+  function putsolutionyi
+  ( task_:: MSKtask,
+      i_:: Int,
+      whichsol_:: Int32,
+      y_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>i:: i:: Int</tt> Index of the dual variable.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>y:: y:: Float64</tt> Solution value of the dual variable.
+
+
+Inputs the dual variable of a solution.
+
+putstrparam
+-----------
+::
+  function putstrparam
+  ( task_:: MSKtask,
+      param_:: Int32,
+      parvalue_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>param:: param:: Int32</tt> Which parameter.
+* <tt>parvalue:: parvalue:: String</tt> Parameter value.
+
+
+Sets the value of a string parameter.
+
+putsuc
+------
+::
+  function putsuc
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      suc_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>suc:: suc:: Array{Float64}</tt> The suc vector.
+
+
+Sets the :math:`s_u^c` vector for a solution.
+
+putsucslice
+-----------
+::
+  function putsucslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      suc_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>suc:: suc:: Array{Float64}</tt> Dual variables corresponding to the upper bounds on the constraints.
+
+
+Sets a slice of the :math:`s_u^c` vector for a solution.
+
+putsux
+------
+::
+  function putsux
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      sux_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>sux:: sux:: Array{Float64}</tt> The sux vector.
+
+
+Sets the :math:`s_u^x` vector for a solution.
+
+putsuxslice
+-----------
+::
+  function putsuxslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      sux_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>sux:: sux:: Array{Float64}</tt> Dual variables corresponding to the upper bounds on the variables.
+
+
+Sets a slice of the :math:`s_u^x` vector for a solution.
+
+puttaskname
+-----------
+::
+  function puttaskname
+  ( task_:: MSKtask,
+      taskname_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>taskname:: taskname:: String</tt> Name assigned to the task.
+
+
+Assigns the name ``taskname`` to the task.
+
+putvarbound
+-----------
+::
+  function putvarbound
+  ( task_:: MSKtask,
+      j_:: Int,
+      bk_:: Int32,
+      bl_:: Float64,
+      bu_:: Float64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable.
+* <tt>bk:: bk:: Int32</tt> New bound key.
+* <tt>bl:: bl:: Float64</tt> New lower bound.
+* <tt>bu:: bu:: Float64</tt> New upper bound.
+
+
+Changes the bounds for one variable.
+
+If the a bound value specified is
+numerically larger than
+ ``dparam.data_tol_bound_inf`` it is
+considered infinite and the bound key is changed
+accordingly. If a bound value is numerically
+larger than
+ ``dparam.data_tol_bound_wrn`` , a
+warning will be displayed, but the bound is
+inputted as specified.
+
+putvarboundlist
+---------------
+::
+  function putvarboundlist
+  ( task_:: MSKtask,
+      sub_:: Array{Int},
+      bkx_:: Array{Int32},
+      blx_:: Array{Float64},
+      bux_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>sub:: sub:: Array{Int}</tt> List of variable indexes.
+* <tt>bkx:: bkx:: Array{Int32}</tt> New bound keys.
+* <tt>blx:: blx:: Array{Float64}</tt> New lower bound values.
+* <tt>bux:: bux:: Array{Float64}</tt> New upper bounds values.
+
+
+Changes the bounds for one or more variables. If multiple bound changes are specified for a variable, then only the last change takes effect.
+
+putvarboundslice
+----------------
+::
+  function putvarboundslice
+  ( task_:: MSKtask,
+      first_:: Int,
+      last_:: Int,
+      bk_:: Array{Int32},
+      bl_:: Array{Float64},
+      bu_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>first:: first:: Int</tt> Index of the first variable in the slice.
+* <tt>last:: last:: Int</tt> Index of the last variable in the slice plus 1.
+* <tt>bk:: bk:: Array{Int32}</tt> New bound keys.
+* <tt>bl:: bl:: Array{Float64}</tt> New lower bounds.
+* <tt>bu:: bu:: Array{Float64}</tt> New upper bounds.
+
+
+Changes the bounds for a slice of the variables.
+
+putvarbranchorder
+-----------------
+::
+  function putvarbranchorder
+  ( task_:: MSKtask,
+      j_:: Int,
+      priority_:: Int,
+      direction_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable.
+* <tt>priority:: priority:: Int</tt> The branching priority that should be assigned to the j'th variable.
+* <tt>direction:: direction:: Int32</tt> Specifies the preferred branching direction for the j'th variable.
+
+
+The purpose of the function is to assign a branching
+priority and direction. The higher priority that is
+assigned to an integer variable the earlier the mixed
+integer optimizer will branch on the variable.  The
+branching direction controls if the optimizer branches
+up or down on the variable.
+
+putvarname
+----------
+::
+  function putvarname
+  ( task_:: MSKtask,
+      j_:: Int,
+      name_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable.
+* <tt>name:: name:: String</tt> The variable name.
+
+
+Puts the name of a variable.
+
+putvartype
+----------
+::
+  function putvartype
+  ( task_:: MSKtask,
+      j_:: Int,
+      vartype_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>j:: j:: Int</tt> Index of the variable.
+* <tt>vartype:: vartype:: Int32</tt> The new variable type.
+
+
+Sets the variable type of one variable.
+
+putvartypelist
+--------------
+::
+  function putvartypelist
+  ( task_:: MSKtask,
+      subj_:: Array{Int},
+      vartype_:: Array{Int32})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subj:: subj:: Array{Int}</tt> A list of variable indexes for which the variable
+                           type should be changed.
+* <tt>vartype:: vartype:: Array{Int32}</tt> A list of variable types.
+
+
+Sets the variable type for one or more variables, i.e.
+variable number :math:`\mcomp{subj}[k]` is assigned the variable
+type :math:`\mcomp{vartype}[k]` .
+
+If the same index is specified multiple times in
+ ``subj`` only the last entry takes effect.
+
+putxc
+-----
+::
+  function putxc
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Sets the :math:`x^c` vector for a solution.
+
+putxcslice
+----------
+::
+  function putxcslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      xc_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>xc:: xc:: Array{Float64}</tt> Primal constraint solution.
+
+
+Sets a slice of the :math:`x^c` vector for a solution.
+
+putxx
+-----
+::
+  function putxx
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      xx_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>xx:: xx:: Array{Float64}</tt> The xx vector.
+
+
+Sets the :math:`x^x` vector for a solution.
+
+putxxslice
+----------
+::
+  function putxxslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      xx_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>xx:: xx:: Array{Float64}</tt> Primal variable solution.
+
+
+Obtains a slice of the :math:`x^x` vector for a solution.
+
+puty
+----
+::
+  function puty
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      y_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>y:: y:: Array{Float64}</tt> The y vector.
+
+
+Sets the :math:`y` vector for a solution.
+
+putyslice
+---------
+::
+  function putyslice
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      first_:: Int,
+      last_:: Int,
+      y_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>first:: first:: Int</tt> First index in the sequence.
+* <tt>last:: last:: Int</tt> Last index plus 1 in the sequence.
+* <tt>y:: y:: Array{Float64}</tt> Vector of dual variables corresponding to the constraints.
+
+
+Sets a slice of the :math:`y` vector for a solution.
+
+readbranchpriorities
+--------------------
+::
+  function readbranchpriorities
+  ( task_:: MSKtask,
+      filename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>filename:: filename:: String</tt> Input file name.
+
+
+Reads branching priority data from a file.
+
+readdata
+--------
+::
+  function readdata
+  ( task_:: MSKtask,
+      filename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>filename:: filename:: String</tt> Input data file name.
+
+
+Reads an optimization problem and associated data from a file.
+
+readdataformat
+--------------
+::
+  function readdataformat
+  ( task_:: MSKtask,
+      filename_:: String,
+      format_:: Int32,
+      compress_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>filename:: filename:: String</tt> Input data file name.
+* <tt>format:: format:: Int32</tt> File data format.
+* <tt>compress:: compress:: Int32</tt> File compression type.
+
+
+Reads an optimization problem and associated data from a file.
+
+readparamfile
+-------------
+::
+  function readparamfile(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Reads a parameter file.
+
+readsolution
+------------
+::
+  function readsolution
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      filename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>filename:: filename:: String</tt> A valid file name.
+
+
+Reads a solution file and inserts the solution into the solution ``whichsol`` .
+
+readsummary
+-----------
+::
+  function readsummary
+  ( task_:: MSKtask,
+      whichstream_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+
+
+Prints a short summary of last file that was read.
+
+readtask
+--------
+::
+  function readtask
+  ( task_:: MSKtask,
+      filename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>filename:: filename:: String</tt> Input file name.
+
+
+Load task data from a file, replacing any data that
+already is in the task object. All problem data are
+resorted, but if the file contains solutions, the
+solution status after loading a file is still
+unknown, even if it was optimal or otherwise
+well-defined when the file was dumped.
+
+See section\refapp-sec-taskformatfor a description of the Task format.
+
+relaxprimal
+-----------
+::
+  function relaxprimal
+  ( task_:: MSKtask,
+      wlc_:: Array{Float64},
+      wuc_:: Array{Float64},
+      wlx_:: Array{Float64},
+      wux_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>wlc:: wlc:: Array{Float64}</tt> Weights associated with lower bounds on the activity of constraints.
+* <tt>wuc:: wuc:: Array{Float64}</tt> Weights associated with upper bounds on
+                            the activity of constraints.
+* <tt>wlx:: wlx:: Array{Float64}</tt> Weights associated with lower bounds on
+                            the activity of variables.
+* <tt>wux:: wux:: Array{Float64}</tt> Weights associated with upper bounds on
+                            the activity of variables.
+
+
+Deprecated. Please use ``task.primalrepair`` instead.
+
+removebarvars
+-------------
+::
+  function removebarvars
+  ( task_:: MSKtask,
+      subset_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subset:: subset:: Array{Int}</tt> Indexes of symmetric matrix which should be removed.
+
+
+The function removes a subset of the symmetric matrix
+from the optimization task. This implies that the existing
+symmetric matrix are renumbered, for instance if
+constraint 5 is removed then constraint 6 becomes
+constraint 5 and so forth.
+
+removecones
+-----------
+::
+  function removecones
+  ( task_:: MSKtask,
+      subset_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subset:: subset:: Array{Int}</tt> Indexes of cones which should be removed.
+
+
+Removes a number conic constraint from the problem.
+In general, it is much more efficient to remove a cone with a high index than a low index.
+
+removecons
+----------
+::
+  function removecons
+  ( task_:: MSKtask,
+      subset_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subset:: subset:: Array{Int}</tt> Indexes of constraints which should be removed.
+
+
+The function removes a subset of the constraints
+from the optimization task. This implies that the existing
+constraints are renumbered, for instance if
+constraint 5 is removed then constraint 6 becomes
+constraint 5 and so forth.
+
+removevars
+----------
+::
+  function removevars
+  ( task_:: MSKtask,
+      subset_:: Array{Int})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>subset:: subset:: Array{Int}</tt> Indexes of variables which should be removed.
+
+
+The function removes a subset of the variables
+from the optimization task. This implies that the existing
+variables are renumbered, for instance if
+constraint 5 is removed then constraint 6 becomes
+constraint 5 and so forth.
+
+resizetask
+----------
+::
+  function resizetask
+  ( task_:: MSKtask,
+      maxnumcon_:: Int,
+      maxnumvar_:: Int,
+      maxnumcone_:: Int,
+      maxnumanz_:: Int64,
+      maxnumqnz_:: Int64)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>maxnumcon:: maxnumcon:: Int</tt> New maximum number of constraints.
+* <tt>maxnumvar:: maxnumvar:: Int</tt> New maximum number of variables.
+* <tt>maxnumcone:: maxnumcone:: Int</tt> New maximum number of cones.
+* <tt>maxnumanz:: maxnumanz:: Int64</tt> New maximum number of linear non-zero elements.
+* <tt>maxnumqnz:: maxnumqnz:: Int64</tt> New maximum number of quadratic non-zeros elements.
+
+
+Sets the amount of preallocated space assigned for each
+type of data in an optimization task.
+
+It is never mandatory to call this function, since its only
+function is to give a hint of the amount of data to
+preallocate for efficiency reasons.
+
+Please note that the procedure is\textbfdestructivein
+the sense that all existing data stored in the task is
+destroyed.
+
+sensitivityreport
+-----------------
+::
+  function sensitivityreport
+  ( task_:: MSKtask,
+      whichstream_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+
+
+Reads a sensitivity format file from a location given by
+ ``sparam.sensitivity_file_name`` and writes the result to
+the stream ``whichstream`` . If
+ ``sparam.sensitivity_res_file_name`` is set to a non-empty
+string, then the sensitivity report is also written to a file of this name.
+
+setdefaults
+-----------
+::
+  function setdefaults(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Resets all the parameters to their default values.
+
+solutiondef
+-----------
+::
+  function solutiondef
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Checks whether a solution is defined.
+
+solutionsummary
+---------------
+::
+  function solutionsummary
+  ( task_:: MSKtask,
+      whichstream_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+
+
+Prints a short summary of the current solutions.
+
+solvewithbasis
+--------------
+::
+  function solvewithbasis
+  ( task_:: MSKtask,
+      transp_:: Int,
+      numnz_:: Int,
+      sub_:: Array{Int},
+      val_:: Array{Float64})
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>transp:: transp:: Int</tt> Controls which problem formulation is solved.
+* <tt>numnz:: numnz:: Int</tt> Input (number of non-zeros in right-hand side) and output (number of non-zeros in solution vector).
+* <tt>sub:: sub:: Array{Int}</tt> Input (indexes of non-zeros in right-hand side) and output (indexes of non-zeros in solution vector).
+* <tt>val:: val:: Array{Float64}</tt> Input (right-hand side values) and output (solution vector values).
+
+
+If a basic solution is available, then exactly
+ :math:`\mathtt{numcon}` basis variables are defined.  These
+ :math:`\mathtt{numcon}` basis variables are denoted the basis.
+Associated with the basis is a  basis matrix denoted :math:`B` .
+This function solves either the linear equation system
+
+
+..math::
+  \label{ais-eq-Bxb}
+  B \bar{X} = b
+  
+
+or the system
+
+
+..math::
+  \label{ais-eq-Btxb}
+  B^T \bar{X} = b
+  
+
+for the unknowns :math:`\bar{X}` , with :math:`b` being a user-defined
+vector.
+
+In order to make sense of the solution :math:`\bar{X}` it is
+important to know the ordering of the variables in the
+basis because the ordering specifies how :math:`B` is
+constructed.  When calling
+ ``task.initbasissolve`` an ordering of the
+basis variables is obtained, which can be used to
+deduce how MOSEK has constructed :math:`B` . Indeed if the
+ :math:`k` th basis variable is variable :math:`x_j` it implies that
+
+
+..math::
+    
+    B_{i,k} = A_{i,j}, ~i=\mskidxbeg,\ldots,\mskidxend{numcon}.
+    
+
+
+Otherwise if the :math:`k` th basis variable is variable :math:`x_j^c` it implies that`
+
+
+..math::
+    
+    B_{i,k} = \begin{fence}{\{}{.} \begin{array}{ll}
+    -1, & i = j, \\
+    0 , & i \not{=} j. \\
+    \end{array} \end{fence}
+    
+
+
+Given the knowledge of how :math:`B` is constructed it is possible to interpret the
+solution :math:`\bar{X}` correctly.
+
+Please note that this function exploits the sparsity in the vector :math:`b` to speed up the computations.
+
+startstat
+---------
+::
+  function startstat(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Starts the statistics file.
+
+stopstat
+--------
+::
+  function stopstat(task_:: MSKtask)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+
+
+Stops the statistics file.
+
+strtoconetype
+-------------
+::
+  function strtoconetype
+  ( task_:: MSKtask,
+      str_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>str:: str:: String</tt> String corresponding to the cone type code.
+
+
+Obtains cone type code corresponding to a cone type string.
+
+strtosk
+-------
+::
+  function strtosk
+  ( task_:: MSKtask,
+      str_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>str:: str:: String</tt> Status key string.
+
+
+Obtains the status key corresponding to an explanatory string.
+
+updatesolutioninfo
+------------------
+::
+  function updatesolutioninfo
+  ( task_:: MSKtask,
+      whichsol_:: Int32)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+
+
+Update the information items related to the solution.
+
+writebranchpriorities
+---------------------
+::
+  function writebranchpriorities
+  ( task_:: MSKtask,
+      filename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>filename:: filename:: String</tt> Output file name.
+
+
+Writes branching priority data to a file.
+
+writedata
+---------
+::
+  function writedata
+  ( task_:: MSKtask,
+      filename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>filename:: filename:: String</tt> Output file name.
+
+
+Writes problem data associated with the optimization task to a file
+in one of four formats:
+
+
+LP:
+    A text based row oriented format. File extension ``.lp`` . See Appendix\refapp-sec-lpformat.
+
+MPS:
+    A text based column oriented format. File extension ``.mps`` . See Appendix\refapp-sec-mpsformat.
+
+OPF:
+    A text based row oriented format. File extension ``.opf`` . Supports more problem types than MPS and LP. See Appendix\refapp-sec-opfformat.
+
+TASK:
+    A MOSEK specific binary format for fast reading and writing. File extension ``.task`` .
+
+
+
+By default the data file format is determined by the file
+name extension. This behaviour can be overridden by setting
+the ``iparam.write_data_format`` parameter.
+
+ MOSEK is able to read and write files in a
+compressed format (gzip). To write in the compressed
+format append the extension " ``.gz`` ".
+E.g to write a gzip compressed MPS file use the extension ``mps.gz`` .
+
+Please note that MPS, LP and OPF files require all
+variables to have unique names. If a task contains no
+names, it is possible to write the file with automatically
+generated anonymous names by setting the
+ ``iparam.write_generic_names`` parameter to
+ ``onoffkey.on`` .
+
+Please note that if a general nonlinear function
+appears in the problem then such function *cannot* 
+be written to file and MOSEK will issue a warning.
+
+writeparamfile
+--------------
+::
+  function writeparamfile
+  ( task_:: MSKtask,
+      filename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>filename:: filename:: String</tt> The name of parameter file.
+
+
+Writes all the parameters to a parameter file.
+
+writesolution
+-------------
+::
+  function writesolution
+  ( task_:: MSKtask,
+      whichsol_:: Int32,
+      filename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>whichsol:: whichsol:: Int32</tt> Selects a solution.
+* <tt>filename:: filename:: String</tt> A valid file name.
+
+
+Saves the current basic, interior-point, or integer solution to a file.
+
+writetask
+---------
+::
+  function writetask
+  ( task_:: MSKtask,
+      filename_:: String)
+
+* <tt>task:: task:: MSKtask</tt> An optimization task.
+* <tt>filename:: filename:: String</tt> Output file name.
+
+
+Write a binary dump of the task data. This format saves all problem data, but not callback-functions and general non-linear terms.
+
+See section\refapp-sec-taskformatfor a description of the Task format.
+
+axpy
+----
+::
+  function axpy
+  ( env_:: MSKenv,
+      n_:: Int,
+      alpha_:: Float64,
+      x_:: Array{Float64},
+      y_:: Array{Float64})
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>n:: n:: Int</tt> Length of the vectors.
+* <tt>alpha:: alpha:: Float64</tt> alpha times x is added to y.
+* <tt>x:: x:: Array{Float64}</tt> The  vector.
+* <tt>y:: y:: Array{Float64}</tt> The  vector.
+
+
+Adds alpha times x to y.
+
+checkinlicense
+--------------
+::
+  function checkinlicense
+  ( env_:: MSKenv,
+      feature_:: Int32)
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>feature:: feature:: Int32</tt> Feature to check in to the license system.
+
+
+Check in a license feature to the license server. By default all licenses consumed by functions using a single
+environment is kept checked out for the lifetime of the MOSEK environment. This function checks in a given license feature to the license server immediately.
+
+If the given license feature is not checked out or is in use by a call to ``task.optimizetrm`` calling
+this function has no effect.
+
+Please note that returning a license to the license server
+incurs a small overhead, so frequent calls to this function
+should be avoided.
+
+checkoutlicense
+---------------
+::
+  function checkoutlicense
+  ( env_:: MSKenv,
+      feature_:: Int32)
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>feature:: feature:: Int32</tt> Feature to check out from the license system.
+
+
+Check out a license feature from the license server. Normally the required license features will be automatically checked out
+the first time it is needed by the function ``task.optimizetrm`` . This function can be used to check out one or more
+features ahead of time.
+
+
+If a given feature is already checked out when this function is called, only one feature will be checked out from the license server.
+
+dot
+---
+::
+  function dot
+  ( env_:: MSKenv,
+      n_:: Int,
+      x_:: Array{Float64},
+      y_:: Array{Float64})
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>n:: n:: Int</tt> Length of the vectors.
+* <tt>x:: x:: Array{Float64}</tt> The  vector.
+* <tt>y:: y:: Array{Float64}</tt> The  vector.
+
+
+Computes the inner product of two vectors.
+
+echointro
+---------
+::
+  function echointro
+  ( env_:: MSKenv,
+      longver_:: Int)
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>longver:: longver:: Int</tt> If non-zero, then the intro is slightly longer.
+
+
+Prints an intro to message stream.
+
+gemm
+----
+::
+  function gemm
+  ( env_:: MSKenv,
+      transa_:: Int32,
+      transb_:: Int32,
+      m_:: Int,
+      n_:: Int,
+      k_:: Int,
+      alpha_:: Float64,
+      a_:: Array{Float64},
+      b_:: Array{Float64},
+      beta_:: Float64,
+      c_:: Array{Float64})
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>transa:: transa:: Int32</tt> TBD
+* <tt>transb:: transb:: Int32</tt> TBD
+* <tt>m:: m:: Int</tt> TBD
+* <tt>n:: n:: Int</tt> TBD
+* <tt>k:: k:: Int</tt> Dimension of symmetric matrix.
+* <tt>alpha:: alpha:: Float64</tt> TBD
+* <tt>a:: a:: Array{Float64}</tt> TBD
+* <tt>b:: b:: Array{Float64}</tt> TBD
+* <tt>beta:: beta:: Float64</tt> TBD
+* <tt>c:: c:: Array{Float64}</tt> TBD
+
+
+Computes a Cholesky factorization of a dense matrix.
+
+getcodedesc
+-----------
+::
+  function getcodedesc(code_:: Int32)
+
+* <tt>code:: code:: Int32</tt> A valid response code.
+
+
+Obtains a short description of the meaning of the response code given by ``code`` .
+
+getversion
+----------
+::
+  function getversion()
+
+
+
+
+Obtains MOSEK version information.
+
+licensecleanup
+--------------
+::
+  function licensecleanup()
+
+
+
+
+Stops all threads and delete all handles used by the license system. If this function is called, it must be called as the last MOSEK API call. No other MOSEK API calls are valid after this.
+
+linkfiletostream
+----------------
+::
+  function linkfiletostream
+  ( env_:: MSKenv,
+      whichstream_:: Int32,
+      filename_:: String,
+      append_:: Int)
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.
+* <tt>filename:: filename:: String</tt> Name of the file to write stream data to.
+* <tt>append:: append:: Int</tt> If this argument is non-zero, the output is appended to the file.
+
+
+Directs all output from a stream to a file.
+
+potrf
+-----
+::
+  function potrf
+  ( env_:: MSKenv,
+      n_:: Int,
+      a_:: Array{Float64})
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>n:: n:: Int</tt> Dimension of symmetric matrix.
+* <tt>a:: a:: Array{Float64}</tt> A symmetric matrix stored in column-order. Only the lower-triangular
+                        	part is used.
+
+
+Computes a Cholesky factorization of a dense matrix.
+
+putdllpath
+----------
+::
+  function putdllpath
+  ( env_:: MSKenv,
+      dllpath_:: String)
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>dllpath:: dllpath:: String</tt> A path to the dynamic MOSEK libraries.
+
+
+Sets the path to the DLL/shared libraries that MOSEK are
+loading.
+
+putkeepdlls
+-----------
+::
+  function putkeepdlls
+  ( env_:: MSKenv,
+      keepdlls_:: Int)
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>keepdlls:: keepdlls:: Int</tt> Controls whether explicitly loaded DLLs should be kept.
+
+
+Controls whether explicitly loaded DLLs should be kept when they no longer are in use.
+
+putlicensecode
+--------------
+::
+  function putlicensecode
+  ( env_:: MSKenv,
+      code_:: Array{Int})
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>code:: code:: Array{Int}</tt> A license key string.
+
+
+The purpose of this function is to input a runtime license code.
+
+putlicensedebug
+---------------
+::
+  function putlicensedebug
+  ( env_:: MSKenv,
+      licdebug_:: Int)
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>licdebug:: licdebug:: Int</tt> Enable output of license check-out debug information.
+
+
+If ``licdebug`` is  non-zero, then MOSEK will print debug info regarding the license checkout.
+
+putlicensepath
+--------------
+::
+  function putlicensepath
+  ( env_:: MSKenv,
+      licensepath_:: String)
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>licensepath:: licensepath:: String</tt> A path specifycing where to search for the license.
+
+
+Set the path to the license file.
+
+putlicensewait
+--------------
+::
+  function putlicensewait
+  ( env_:: MSKenv,
+      licwait_:: Int)
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>licwait:: licwait:: Int</tt> Enable waiting for a license.
+
+
+If ``licwait`` is non-zero, then MOSEK will wait for a license if no license
+is available. Moreover, ``licwait-1`` is the number of milliseconds to wait between each check for an available license.
+
+syeig
+-----
+::
+  function syeig
+  ( env_:: MSKenv,
+      n_:: Int,
+      a_:: Array{Float64})
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>n:: n:: Int</tt> Dimension of symmetric matrix.
+* <tt>a:: a:: Array{Float64}</tt> A symmetric matrix stored in column-order. Only the lower-triangular
+                        	part is used.
+
+
+Computes the eigenvalues of a symmetric dense matrix.
+
+syevd
+-----
+::
+  function syevd
+  ( env_:: MSKenv,
+      n_:: Int,
+      a_:: Array{Float64})
+
+* <tt>env:: env:: MSKend</tt> The MOSEK environment.
+* <tt>n:: n:: Int</tt> Dimension of symmetric matrix.
+* <tt>a:: a:: Array{Float64}</tt> A symmetric matrix stored in column-order. Only the lower-triangular
+                        	part is used.
+
+
+Computes the eigenvalue decomposition of a symmetric dense matrix.
+
+

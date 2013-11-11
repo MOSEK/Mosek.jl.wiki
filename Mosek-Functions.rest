@@ -1,7 +1,7 @@
 .. Contents of this file is generated. Do not edit by hand!
 .. MOSEK 7.0.0.92
 
-
+This document is very much work in progress. It is automatically translated from the MOSEK C API documentation (and a different format), so it has some rough edges. In fact it does not have anything *but* rough edges at the moment. 
 
 This page lists all MOSEK functions available from Julia. Please note that the documentation was generated from the documentation for the MOSEK C API, so in some cases it may be slightly invalid. Specifically,
 * Index arguments may not be displayed or documented at starting at 1 (indexes in C start at 0). Nevertheless, in the MOSEK Julia API all indexes are 1-based.

@@ -4,6 +4,7 @@
 This document is very much work in progress. It is automatically translated from the MOSEK C API documentation (and a different format), so it has some rough edges. In fact it does not have anything *but* rough edges at the moment. 
 
 This page lists all MOSEK functions available from Julia. Please note that the documentation was generated from the documentation for the MOSEK C API, so in some cases it may be slightly invalid. Specifically,
+
 * Index arguments may not be displayed or documented at starting at 1 (indexes in C start at 0). Nevertheless, in the MOSEK Julia API all indexes are 1-based.
 * Values that are returned from functions may be documented as if they appeared in the argument list for functions.
 * The math entries and equations are pretty rough, and appear to be displayed verbatim.
@@ -119,6 +120,7 @@ Define
 ..math::
     \hat{x} =  x_{\mathtt{submem}[0]},\ldots,x_{\mathtt{submem}[\mathtt{nummem}-1]}
 . Depending on the value of ``conetype`` this function appends one of the constraints:
+
 * Quadratic cone ( ``conetype.quad`` ) :
   ..math::
       \hat{x}_0 \geq \sqrt{\sum_{i=1}^{i<\mathtt{nummem}} \hat{x}_i^2}

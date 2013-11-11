@@ -1,5 +1,5 @@
-<!-- Contents of this file is generated. Do not edit by hand!
-     MOSEK 7.0.0.92 -->
+.. Contents of this file is generated. Do not edit by hand!
+.. MOSEK 7.0.0.92 -->
 
 This document is very much work in progress. It is automatically translated from the MOSEK C API documentation (and a different format), so it has some rough edges. In fact it does not have anything *but* rough edges at the moment. 
 
@@ -15,10 +15,11 @@ Mosek.jl Functions
 analyzenames
 ------------
 ::
+
   function analyzenames
   ( task_:: MSKtask,
-      whichstream_:: Int32,
-      nametype_:: Int32)
+    whichstream_:: Int32,
+    nametype_:: Int32)
 
 * <tt>task:: task:: MSKtask</tt> An optimization task.
 * <tt>whichstream:: whichstream:: Int32</tt> Index of the stream.

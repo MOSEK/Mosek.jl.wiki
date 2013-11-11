@@ -66,11 +66,11 @@ largest infeasibilites in the solution, the primal (and
 possibly dual) objective value and the solution status.
 
 Following parameters can be used to configure the printed statistics:
-*  ``iparam.ana_sol_basis`` .  Enables or
+* ``iparam.ana_sol_basis`` .  Enables or
   disables printing of statistics specific to the basis
   solution (condition number, number of basic variables
   etc.). Default is on.
-*  ``iparam.ana_sol_print_violated`` .
+* ``iparam.ana_sol_print_violated`` .
   Enables or disables listing names of all constraints
   (both primal and dual) which are violated by the
   solution. Default is off.

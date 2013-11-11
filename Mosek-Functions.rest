@@ -9,8 +9,7 @@ This page lists all MOSEK functions available from Julia. Please note that the d
 * Values that are returned from functions may be documented as if they appeared in the argument list for functions.
 * The math entries and equations are pretty rough, and appear to be displayed verbatim.
 * Probably a lot of other stuff. I will be trying to improve all this when I can.
-
-      
+ 
 
 Mosek.jl Functions
 ==================
@@ -67,6 +66,7 @@ largest infeasibilites in the solution, the primal (and
 possibly dual) objective value and the solution status.
 
 Following parameters can be used to configure the printed statistics:
+
 * ``iparam.ana_sol_basis``.  Enables or disables printing of statistics specific to the basis solution condition number, number of basic variables etc.). Default is on.
 * ``iparam.ana_sol_print_violated``. Enables or disables listing names of all constraints
   (both primal and dual) which are violated by the
